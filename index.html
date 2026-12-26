@@ -1620,11 +1620,10 @@
 
     // ============================================
     // APPLE-STYLE SCROLL-BASED HERO ANIMATION
-    // Smooth pass only: frames/frame-079.jpg ... frames/frame-293.jpg
-    // (Skips choppy first pass frames 001-078)
+    // Full smooth 293-frame sequence: frames/frame-001.jpg ... frames/frame-293.jpg
     // ============================================
     (function initScrollHero() {
-      const START_FRAME = 79;
+      const START_FRAME = 1;
       const END_FRAME = 293;
       const FRAME_COUNT = END_FRAME - START_FRAME + 1;
       const FRAME_PATH = idx => `frames/frame-${String(START_FRAME + idx - 1).padStart(3, '0')}.jpg`;
