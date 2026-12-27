@@ -50,25 +50,55 @@
       z-index: 999;
     }
 
-    /* Custom Cursor */
+    /* Custom Cursor (Unseen-inspired hollow ring) */
     .cursor-dot {
       position: fixed;
-      width: 12px;
-      height: 12px;
+      top: 0;
+      left: 0;
+      width: 30px;
+      height: 30px;
       border-radius: 50%;
-      background: var(--accent);
+      background: transparent;
+      border: 1.25px solid rgba(23, 22, 20, 0.72);
       pointer-events: none;
       transform: translate(-50%, -50%);
-      transition: width 0.25s ease, height 0.25s ease, background 0.25s ease;
-      z-index: 10000;
-      mix-blend-mode: multiply;
+      transition: width 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+                  height 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+                  background 0.25s ease,
+                  border-color 0.25s ease,
+                  opacity 0.25s ease;
+      z-index: 10002;
+      will-change: left, top;
+    }
+
+    .cursor-dot::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--accent);
+      transform: translate(-50%, -50%);
+      opacity: 0.75;
+      transition: transform 0.25s ease, opacity 0.25s ease;
     }
 
     .cursor-dot.active {
-      width: 44px;
-      height: 44px;
-      background: rgba(15, 76, 58, 0.18);
-      border: 1.5px solid var(--accent);
+      width: 54px;
+      height: 54px;
+      background: rgba(15, 76, 58, 0.12);
+      border-color: var(--accent);
+    }
+
+    .cursor-dot.active::after {
+      transform: translate(-50%, -50%) scale(0);
+      opacity: 0;
+    }
+
+    .cursor-dot.is-over-hero {
+      border-color: rgba(23, 22, 20, 0.65);
     }
 
     @media (max-width: 768px) {
@@ -1299,45 +1329,673 @@
         display: none;
       }
     }
+
+    /* Smooth top cream -> white fade for relocated car sketch interlude */
+    .scroll-fade-top {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 18vh;
+      background: linear-gradient(to bottom, var(--bg) 0%, rgba(255, 255, 255, 0) 100%);
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    /* Hide floating corner music pill while inside full-screen unseen hero (hero has its own left circular toggle) */
+    body.in-unseen-hero .music-toggle {
+      opacity: 0;
+      transform: translateY(16px) scale(0.92);
+      pointer-events: none;
+    }
+
+    /* ============================================
+       UNSEEN-INSPIRED DREAMY INTERACTIVE HERO
+       ============================================ */
+    section.unseen-hero {
+      position: relative;
+      width: 100%;
+      height: 100vh;
+      height: 100svh;
+      min-height: 620px;
+      padding: 0;
+      margin: 0;
+      overflow: hidden;
+      background: #eaded7;
+      perspective: 1200px;
+      z-index: 20;
+    }
+
+    .unseen-scene {
+      position: absolute;
+      inset: 0;
+      transform-style: preserve-3d;
+      transition: transform 1.15s cubic-bezier(0.7, 0, 0.2, 1),
+                  filter 1.05s cubic-bezier(0.7, 0, 0.2, 1),
+                  opacity 1.05s ease;
+      will-change: transform, filter;
+    }
+
+    /* Deep Dive visual state on hero */
+    section.unseen-hero.is-diving .unseen-scene {
+      transform: scale(1.26) translateY(-14vh);
+      filter: blur(8px) saturate(1.2);
+      opacity: 0.25;
+    }
+
+    section.unseen-hero.is-diving .unseen-center,
+    section.unseen-hero.is-diving .unseen-topbar,
+    section.unseen-hero.is-diving .unseen-bottombar {
+      opacity: 0;
+      transform: translateY(-28px);
+    }
+
+    .unseen-bg-wrap {
+      position: absolute;
+      inset: -5%;
+      will-change: transform;
+    }
+
+    .unseen-bg-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 54%;
+      filter: contrast(1.02) saturate(1.05);
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    /* Subtle RGB/chromatic lens drift reactive to fast mouse moves */
+    .unseen-chroma {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      background:
+        radial-gradient(460px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 224, 240, 0.34), rgba(168, 226, 220, 0.16) 42%, transparent 72%);
+      mix-blend-mode: screen;
+      transition: opacity 0.45s ease;
+    }
+
+    section.unseen-hero:hover .unseen-chroma {
+      opacity: 1;
+    }
+
+    /* Edge soft optical vignette echoing analog 35mm lens */
+    .unseen-vignette {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse at 50% 48%, rgba(255, 248, 242, 0.06) 0%, rgba(120, 88, 92, 0.14) 72%, rgba(72, 48, 54, 0.24) 100%),
+        linear-gradient(to bottom, rgba(255, 250, 246, 0.28) 0%, transparent 18%, transparent 76%, rgba(18, 42, 38, 0.26) 100%);
+    }
+
+    /* Interactive 60fps canvas for water shimmer, floating dust motes & cursor ripples */
+    #heroAtmosphereCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    /* Subtle analog film grain over hero */
+    .unseen-grain {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 3;
+      opacity: 0.055;
+      background-image: radial-gradient(rgba(23, 22, 20, 0.9) 0.65px, transparent 0.65px);
+      background-size: 3px 3px;
+    }
+
+    /* Top Minimal Header Bar */
+    .unseen-topbar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 6;
+      padding: 1.5rem 2.1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .unseen-logo {
+      text-decoration: none;
+      color: var(--ink);
+      font-size: 1.32rem;
+      letter-spacing: -0.03em;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: baseline;
+      gap: 0.18rem;
+    }
+
+    .unseen-logo em {
+      font-family: 'Instrument Serif', serif;
+      font-style: italic;
+      font-weight: 400;
+      font-size: 1.48rem;
+      letter-spacing: -0.01em;
+    }
+
+    .unseen-nav {
+      display: flex;
+      align-items: center;
+      gap: 1.55rem;
+    }
+
+    .unseen-nav a {
+      text-decoration: none;
+      color: var(--ink);
+      font-size: 0.9rem;
+      font-weight: 500;
+      opacity: 0.86;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      cursor: pointer;
+    }
+
+    .unseen-nav a:hover {
+      opacity: 1;
+      transform: translateY(-1px);
+    }
+
+    .unseen-dots-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(23, 22, 20, 0.08);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease;
+    }
+
+    .unseen-dots-btn span {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--ink);
+    }
+
+    .unseen-dots-btn:hover {
+      transform: scale(1.08);
+      background: #fff;
+    }
+
+    /* Center Floating Editorial Headline */
+    .unseen-center {
+      position: relative;
+      z-index: 5;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 0 1.5rem 2.5rem;
+      transition: opacity 0.65s ease, transform 0.65s ease;
+    }
+
+    .unseen-eyebrow {
+      font-size: 0.76rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(23, 22, 20, 0.78);
+      margin-bottom: 0.65rem;
+      will-change: transform;
+      text-shadow: 0 1px 16px rgba(255, 248, 242, 0.7);
+    }
+
+    .unseen-title {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 0.9;
+      color: #1c191a;
+      user-select: none;
+      text-shadow: 0 4px 36px rgba(255, 248, 242, 0.45);
+    }
+
+    .unseen-line-1 {
+      font-family: 'Instrument Serif', serif;
+      font-style: italic;
+      font-weight: 400;
+      font-size: clamp(3.3rem, 8.8vw, 7.2rem);
+      letter-spacing: -0.02em;
+      will-change: transform;
+    }
+
+    .unseen-line-2 {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 400;
+      font-size: clamp(2.9rem, 7.6vw, 6.2rem);
+      letter-spacing: -0.045em;
+      margin-top: -0.06em;
+      will-change: transform;
+    }
+
+    /* Subtle floating breathing wiggle on word wrap */
+    .unseen-float-word {
+      display: inline-block;
+      animation: gentleFloat 6.5s ease-in-out infinite;
+    }
+
+    .unseen-line-2 .unseen-float-word {
+      animation-delay: -2.2s;
+      animation-duration: 7.4s;
+    }
+
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-5px) rotate(0.45deg); }
+    }
+
+    /* Magnetic CTA Pill */
+    .unseen-cta-wrap {
+      margin-top: 2rem;
+      will-change: transform;
+    }
+
+    .unseen-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.78rem 1.5rem;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 12px 32px rgba(23, 22, 20, 0.14);
+      transition: background 0.25s ease, color 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+
+    .unseen-cta:hover {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+      box-shadow: 0 18px 42px rgba(23, 22, 20, 0.22);
+    }
+
+    .unseen-cta-arrow {
+      display: inline-block;
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .unseen-cta:hover .unseen-cta-arrow {
+      transform: translate(3px, 3px);
+    }
+
+    /* Bottom Minimal Utility Bar */
+    .unseen-bottombar {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 6;
+      padding: 1.4rem 2.1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .unseen-bottom-left {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .unseen-sound-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(23, 22, 20, 0.12);
+      transition: transform 0.25s ease, background 0.25s ease, color 0.25s ease;
+    }
+
+    .unseen-sound-btn:hover {
+      transform: scale(1.08);
+    }
+
+    .unseen-sound-btn.is-playing {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .unseen-sound-btn .music-bars span {
+      height: 5px;
+    }
+
+    .unseen-sound-btn.is-playing .music-bars span {
+      animation: eqWave 0.9s ease-in-out infinite;
+    }
+
+    .unseen-sound-btn.is-playing .music-bars span:nth-child(2) {
+      animation-delay: 0.18s;
+    }
+
+    .unseen-sound-btn.is-playing .music-bars span:nth-child(3) {
+      animation-delay: 0.36s;
+    }
+
+    .unseen-reel-pill {
+      padding: 0.56rem 1.25rem;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.68);
+      background: rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-shadow: 0 1px 10px rgba(0, 0, 0, 0.25);
+      cursor: pointer;
+      transition: background 0.25s ease, color 0.25s ease, transform 0.2s ease;
+    }
+
+    .unseen-reel-pill:hover {
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--ink);
+      text-shadow: none;
+      transform: translateY(-1px);
+    }
+
+    .unseen-globe-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(255, 255, 255, 0.9);
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(23, 22, 20, 0.12);
+      transition: transform 0.25s ease;
+    }
+
+    .unseen-globe-btn:hover {
+      transform: translateY(3px);
+    }
+
+    .unseen-copy {
+      color: rgba(255, 255, 255, 0.92);
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-shadow: 0 1px 10px rgba(0, 0, 0, 0.28);
+    }
+
+    /* ============================================
+       DEEP DIVE UNDERWATER TRANSITION OVERLAY
+       ============================================ */
+    .dive-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9998;
+      pointer-events: none;
+      opacity: 0;
+      visibility: hidden;
+      overflow: hidden;
+    }
+
+    .dive-overlay.is-active {
+      visibility: visible;
+      animation: diveCurtain 1.35s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+    }
+
+    @keyframes diveCurtain {
+      0% {
+        opacity: 0;
+        backdrop-filter: blur(0px);
+        -webkit-backdrop-filter: blur(0px);
+      }
+      38% {
+        opacity: 1;
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+      }
+      64% {
+        opacity: 1;
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+      }
+      100% {
+        opacity: 0;
+        backdrop-filter: blur(0px);
+        -webkit-backdrop-filter: blur(0px);
+      }
+    }
+
+    .dive-water-wash {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at 50% 25%, rgba(124, 210, 198, 0.38) 0%, rgba(15, 76, 58, 0.62) 48%, rgba(8, 28, 26, 0.86) 100%);
+    }
+
+    .dive-surface-wave {
+      position: absolute;
+      left: -10%;
+      width: 120%;
+      height: 160%;
+      top: 100%;
+      background: linear-gradient(to bottom,
+        rgba(220, 250, 245, 0.55) 0%,
+        rgba(46, 134, 120, 0.5) 14%,
+        rgba(12, 54, 46, 0.82) 50%,
+        rgba(246, 243, 238, 0.96) 100%);
+      border-radius: 46% 46% 0 0 / 12% 12% 0 0;
+    }
+
+    .dive-overlay.is-active .dive-surface-wave {
+      animation: waveRise 1.35s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+    }
+
+    @keyframes waveRise {
+      0% { transform: translateY(0%); }
+      52% { transform: translateY(-76%); }
+      100% { transform: translateY(-135%); }
+    }
+
+    .dive-bubbles {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .dive-bubble {
+      position: absolute;
+      bottom: -40px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.85), rgba(180, 240, 232, 0.25) 55%, rgba(255, 255, 255, 0.08) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      animation: bubbleRise 1.25s ease-in forwards;
+    }
+
+    @keyframes bubbleRise {
+      0% {
+        transform: translateY(0) translateX(0) scale(0.6);
+        opacity: 0;
+      }
+      22% { opacity: 0.85; }
+      100% {
+        transform: translateY(-115vh) translateX(var(--bx, 18px)) scale(1.25);
+        opacity: 0;
+      }
+    }
+
+    .dive-label {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      color: rgba(255, 255, 255, 0.94);
+      font-family: 'Instrument Serif', serif;
+      font-style: italic;
+      font-size: clamp(1.6rem, 3.6vw, 2.5rem);
+      letter-spacing: 0.02em;
+      text-shadow: 0 4px 24px rgba(0, 0, 0, 0.3);
+      opacity: 0;
+    }
+
+    .dive-overlay.is-active .dive-label {
+      animation: diveText 1.25s ease forwards;
+    }
+
+    @keyframes diveText {
+      0% { opacity: 0; transform: translate(-50%, -35%); }
+      38% { opacity: 1; transform: translate(-50%, -50%); }
+      72% { opacity: 1; transform: translate(-50%, -56%); }
+      100% { opacity: 0; transform: translate(-50%, -72%); }
+    }
+
+    /* Submerged indicator pill inside music button */
+    .music-toggle.is-submerged {
+      background: #143f36;
+      border-color: #2d7a69;
+      color: #dff5ef;
+    }
+
+    @media (max-width: 768px) {
+      .unseen-topbar,
+      .unseen-bottombar {
+        padding: 1.05rem 1.2rem;
+      }
+      .unseen-nav a {
+        display: none;
+      }
+      .unseen-globe-btn {
+        display: none;
+      }
+      .unseen-reel-pill {
+        padding: 0.48rem 0.95rem;
+        font-size: 0.78rem;
+      }
+      section.unseen-hero {
+        min-height: 540px;
+      }
+    }
 </style>
 </head>
-<body>
+<body class="in-unseen-hero">
 
   <div class="cursor-dot" id="cursor"></div>
 
-  <!-- Apple-Style Scroll-Based Hero Animation (smooth pass: frames/frame-079.jpg to frame-293.jpg) -->
-  <section class="scroll-hero" id="scrollHero" aria-label="Intro scroll animation">
-    <div class="scroll-hero-sticky">
-      <div class="scroll-hero-topbar">
-        <a href="#portfolioStart" class="scroll-hero-brand">yogendra<span>.</span></a>
-        <a href="#portfolioStart" class="scroll-skip">Skip Intro ↓</a>
+  <!-- Deep Dive Underwater Transition Overlay -->
+  <div class="dive-overlay" id="diveOverlay" aria-hidden="true">
+    <div class="dive-water-wash"></div>
+    <div class="dive-surface-wave"></div>
+    <div class="dive-bubbles" id="diveBubbles"></div>
+    <div class="dive-label">Diving into the work…</div>
+  </div>
+
+  <!-- Unseen-Inspired Dreamy Interactive Hero (First Screen) -->
+  <section class="unseen-hero" id="unseenHero" aria-label="Yogendra Meena — Welcome">
+    <div class="unseen-scene" id="unseenScene">
+      <div class="unseen-bg-wrap" id="unseenBgWrap">
+        <img
+          class="unseen-bg-img"
+          src="assets/hero-scene.jpg"
+          alt="Dreamy sunlit architectural sanctuary with calm reflective water"
+          fetchpriority="high"
+        />
+      </div>
+      <div class="unseen-chroma" aria-hidden="true"></div>
+      <div class="unseen-vignette" aria-hidden="true"></div>
+      <canvas id="heroAtmosphereCanvas" aria-hidden="true"></canvas>
+      <div class="unseen-grain" aria-hidden="true"></div>
+    </div>
+
+    <!-- Minimal Top Navigation -->
+    <div class="unseen-topbar">
+      <a href="#unseenHero" class="unseen-logo">yogendra <em>studio</em></a>
+      <nav class="unseen-nav" aria-label="Primary intro navigation">
+        <a href="#work" data-dive-target="#work">Index</a>
+        <a href="#work" data-dive-target="#portfolioStart">Projects</a>
+        <a href="#contact" data-dive-target="#contact">Contact</a>
+        <button class="unseen-dots-btn" type="button" aria-label="Explore portfolio" data-dive-target="#portfolioStart">
+          <span></span><span></span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- Center Floating Editorial Headline + Magnetic CTA -->
+    <div class="unseen-center" id="unseenCenter">
+      <p class="unseen-eyebrow" id="unseenEyebrow">A motion, video &amp; visual storytelling studio</p>
+      <h1 class="unseen-title" id="unseenTitle">
+        <span class="unseen-line-1" id="unseenLine1"><span class="unseen-float-word">Crafting the</span></span>
+        <span class="unseen-line-2" id="unseenLine2"><span class="unseen-float-word">unexpected</span></span>
+      </h1>
+      <div class="unseen-cta-wrap" id="unseenCtaWrap">
+        <button class="unseen-cta" id="diveBtn" type="button" data-dive-target="#portfolioStart">
+          <span>View my work</span>
+          <span class="unseen-cta-arrow" aria-hidden="true">↘</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Minimal Bottom Utility Bar -->
+    <div class="unseen-bottombar">
+      <div class="unseen-bottom-left">
+        <button class="unseen-sound-btn" id="heroSoundBtn" type="button" aria-label="Toggle ambient music" aria-pressed="false" title="Toggle Sound">
+          <span class="music-bars" aria-hidden="true"><span></span><span></span><span></span></span>
+        </button>
+        <button class="unseen-reel-pill" type="button" data-dive-target="#showreelSection">2026 Showreel</button>
       </div>
 
-      <canvas id="heroCanvas"></canvas>
+      <button class="unseen-globe-btn" type="button" aria-label="Dive into portfolio" title="Dive in" data-dive-target="#portfolioStart">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"/>
+          <ellipse cx="12" cy="12" rx="4" ry="9"/>
+          <path d="M3.5 9h17M3.5 15h17"/>
+        </svg>
+      </button>
 
-      <div class="scroll-cue" id="scrollCue">
-        <div class="scroll-cue-top">
-          <span class="scroll-cue-eyebrow">Motion Graphic Designer &amp; Video Editor</span>
-          <h2 class="scroll-cue-title">From sketch to story.</h2>
-        </div>
-        <div class="scroll-cue-hint">
-          <div class="scroll-mouse" aria-hidden="true"></div>
-          <span>Scroll to play</span>
-        </div>
-      </div>
-
-      <div class="scroll-mini-hint" id="scrollMiniHint">Keep scrolling ↓</div>
-      <div class="scroll-load-pill" id="scrollLoadPill">Loading frames…</div>
-      <div class="scroll-fade-bottom" id="scrollFadeBottom"></div>
-      <div class="scroll-progress" id="scrollProgress"></div>
+      <span class="unseen-copy">©2026</span>
     </div>
   </section>
 
   <!-- Navigation -->
   <header id="portfolioStart">
     <nav>
-      <a href="#" class="logo">yogendra<span>.</span></a>
+      <a href="#unseenHero" class="logo">yogendra<span>.</span></a>
       <div class="nav-links">
+        <a href="#unseenHero" id="surfaceNavLink">Intro ↑</a>
         <a href="#work">Work</a>
         <a href="#photos">Camera Roll</a>
         <a href="#about">Experience</a>
@@ -1566,6 +2224,35 @@
     </div>
   </section>
 
+  <!-- Apple-Style Scroll-Based Car Sketch Animation (moved below Experience: frames/frame-001.jpg to frame-293.jpg) -->
+  <section class="scroll-hero" id="scrollHero" aria-label="From sketch to story scroll animation">
+    <div class="scroll-hero-sticky">
+      <div class="scroll-fade-top" aria-hidden="true"></div>
+      <div class="scroll-hero-topbar">
+        <a href="#contact" class="scroll-hero-brand">yogendra<span>.</span></a>
+        <a href="#contact" class="scroll-skip">Skip to Contact ↓</a>
+      </div>
+
+      <canvas id="heroCanvas"></canvas>
+
+      <div class="scroll-cue" id="scrollCue">
+        <div class="scroll-cue-top">
+          <span class="scroll-cue-eyebrow">Creative Process</span>
+          <h2 class="scroll-cue-title">From sketch to story.</h2>
+        </div>
+        <div class="scroll-cue-hint">
+          <div class="scroll-mouse" aria-hidden="true"></div>
+          <span>Scroll to play</span>
+        </div>
+      </div>
+
+      <div class="scroll-mini-hint" id="scrollMiniHint">Keep scrolling ↓</div>
+      <div class="scroll-load-pill" id="scrollLoadPill">Loading frames…</div>
+      <div class="scroll-fade-bottom" id="scrollFadeBottom"></div>
+      <div class="scroll-progress" id="scrollProgress"></div>
+    </div>
+  </section>
+
   <!-- Contact Section -->
   <section id="contact">
     <div class="container reveal">
@@ -1777,23 +2464,234 @@
       showToast(msg);
     }
 
-    // Ambient Music (Option B: First-Tap Auto-Start with smooth fade-in/out)
+    // ============================================
+    // AMBIENT MUSIC + REAL-TIME UNDERWATER AUDIO ENGINE (Web Audio API)
+    // Above water (Hero): crisp 20000 Hz, 1.0x speed
+    // Deep Dive transition: sweeps down to 400 Hz muffled underwater + 0.78x slowed + plunge whoosh SFX
+    // Inside Portfolio (Submerged): warm dreamy 1600 Hz, 0.93x speed (returns to crisp 20000 Hz on Surface!)
+    // ============================================
     const bgMusic = document.getElementById('bgMusic');
     const musicToggle = document.getElementById('musicToggle');
+    const heroSoundBtn = document.getElementById('heroSoundBtn');
     const musicLabel = document.getElementById('musicLabel');
-    const AMBIENT_TARGET_VOL = 0.24; // 0.0 se 1.0 ke beech volume adjust kar sakte ho
+    const AMBIENT_TARGET_VOL = 0.28; // 0.0 se 1.0 ke beech volume adjust kar sakte ho
 
     let musicPlaying = false;
     let userMuted = false;
     let pausedForVideo = false;
     let fadeRaf = null;
+    let rateRaf = null;
     let firstTapHandled = false;
+    let isSubmerged = false;
+
+    // Web Audio API graph
+    let audioCtx = null;
+    let mediaSource = null;
+    let lowpassFilter = null;
+    let masterGain = null;
+    let graphConnected = false;
+
+    function ensureAudioGraph() {
+      if (graphConnected) {
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        return true;
+      }
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return false;
+        audioCtx = new Ctx();
+        lowpassFilter = audioCtx.createBiquadFilter();
+        lowpassFilter.type = 'lowpass';
+        lowpassFilter.frequency.value = 20000;
+        lowpassFilter.Q.value = 0.9;
+
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = 1;
+
+        mediaSource = audioCtx.createMediaElementSource(bgMusic);
+        mediaSource.connect(lowpassFilter);
+        lowpassFilter.connect(masterGain);
+        masterGain.connect(audioCtx.destination);
+        graphConnected = true;
+
+        // Allow pitch to drop naturally like slowed underwater audio
+        if ('preservesPitch' in bgMusic) bgMusic.preservesPitch = false;
+        if ('webkitPreservesPitch' in bgMusic) bgMusic.webkitPreservesPitch = false;
+        if ('mozPreservesPitch' in bgMusic) bgMusic.mozPreservesPitch = false;
+        return true;
+      } catch (err) {
+        return false;
+      }
+    }
+
+    // Smoothly ramp playbackRate for slowed underwater feel
+    function rampPlaybackRate(targetRate, duration = 900) {
+      cancelAnimationFrame(rateRaf);
+      const startRate = bgMusic.playbackRate || 1;
+      const startTime = performance.now();
+
+      function step(now) {
+        const t = Math.min((now - startTime) / duration, 1);
+        const eased = 1 - Math.pow(1 - t, 3);
+        const next = Math.max(0.55, Math.min(1.15, startRate + (targetRate - startRate) * eased));
+        try {
+          bgMusic.playbackRate = next;
+        } catch (e) {}
+        if (t < 1) rateRaf = requestAnimationFrame(step);
+      }
+      rateRaf = requestAnimationFrame(step);
+    }
+
+    // Smoothly sweep Web Audio low-pass filter frequency
+    function sweepFilterTo(freq, durationSec = 0.9, qVal = 1.0) {
+      if (!graphConnected || !audioCtx || !lowpassFilter) return;
+      const now = audioCtx.currentTime;
+      lowpassFilter.frequency.cancelScheduledValues(now);
+      lowpassFilter.frequency.setValueAtTime(Math.max(120, lowpassFilter.frequency.value), now);
+      lowpassFilter.frequency.exponentialRampToValueAtTime(Math.max(120, freq), now + durationSec);
+      lowpassFilter.Q.cancelScheduledValues(now);
+      lowpassFilter.Q.setTargetAtTime(qVal, now, durationSec * 0.35);
+    }
+
+    // Synthesized underwater plunge whoosh + subtle bubble drop (0 KB — pure Web Audio!)
+    function playWaterTransitionSfx(direction = 'dive') {
+      if (userMuted) return;
+      if (!audioCtx) {
+        try {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          audioCtx = new Ctx();
+        } catch (e) {
+          return;
+        }
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+
+      const now = audioCtx.currentTime;
+      const dur = direction === 'dive' ? 1.15 : 0.85;
+
+      // Filtered white noise whoosh
+      const sampleRate = audioCtx.sampleRate;
+      const buf = audioCtx.createBuffer(1, Math.floor(sampleRate * dur), sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+
+      const noise = audioCtx.createBufferSource();
+      noise.buffer = buf;
+
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.Q.value = 3.2;
+
+      const nGain = audioCtx.createGain();
+      nGain.gain.setValueAtTime(0.0001, now);
+
+      if (direction === 'dive') {
+        filter.frequency.setValueAtTime(1900, now);
+        filter.frequency.exponentialRampToValueAtTime(220, now + dur * 0.88);
+        nGain.gain.exponentialRampToValueAtTime(0.11, now + 0.22);
+        nGain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      } else {
+        filter.frequency.setValueAtTime(260, now);
+        filter.frequency.exponentialRampToValueAtTime(2400, now + dur * 0.85);
+        nGain.gain.exponentialRampToValueAtTime(0.065, now + 0.18);
+        nGain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      }
+
+      noise.connect(filter);
+      filter.connect(nGain);
+      nGain.connect(audioCtx.destination);
+      noise.start(now);
+      noise.stop(now + dur);
+
+      // Gentle sub-bass water pressure drop / rise
+      const sub = audioCtx.createOscillator();
+      const sGain = audioCtx.createGain();
+      sub.type = 'sine';
+      if (direction === 'dive') {
+        sub.frequency.setValueAtTime(132, now);
+        sub.frequency.exponentialRampToValueAtTime(48, now + 0.95);
+        sGain.gain.setValueAtTime(0.0001, now);
+        sGain.gain.exponentialRampToValueAtTime(0.11, now + 0.14);
+        sGain.gain.exponentialRampToValueAtTime(0.0001, now + 1.0);
+      } else {
+        sub.frequency.setValueAtTime(58, now);
+        sub.frequency.exponentialRampToValueAtTime(148, now + 0.72);
+        sGain.gain.setValueAtTime(0.0001, now);
+        sGain.gain.exponentialRampToValueAtTime(0.055, now + 0.12);
+        sGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.75);
+      }
+      sub.connect(sGain);
+      sGain.connect(audioCtx.destination);
+      sub.start(now);
+      sub.stop(now + dur);
+
+      // Soft rising bubble pops on dive
+      if (direction === 'dive') {
+        [0.18, 0.34, 0.52, 0.69].forEach((delay, idx) => {
+          const bOsc = audioCtx.createOscillator();
+          const bGain = audioCtx.createGain();
+          const startFreq = 260 + idx * 75;
+          bOsc.type = 'sine';
+          bOsc.frequency.setValueAtTime(startFreq, now + delay);
+          bOsc.frequency.exponentialRampToValueAtTime(startFreq * 2.1, now + delay + 0.11);
+          bGain.gain.setValueAtTime(0.0001, now + delay);
+          bGain.gain.exponentialRampToValueAtTime(0.032, now + delay + 0.025);
+          bGain.gain.exponentialRampToValueAtTime(0.0001, now + delay + 0.12);
+          bOsc.connect(bGain);
+          bGain.connect(audioCtx.destination);
+          bOsc.start(now + delay);
+          bOsc.stop(now + delay + 0.13);
+        });
+      }
+    }
+
+    function applySubmergedAudio(state, deepPlunge = false) {
+      isSubmerged = state;
+      if (musicToggle) musicToggle.classList.toggle('is-submerged', state);
+      updateMusicUI(musicPlaying);
+
+      if (!musicPlaying) return;
+
+      if (state) {
+        if (deepPlunge) {
+          // Deep underwater plunge: super muffled & dreamy slowed down
+          sweepFilterTo(380, 0.55, 2.2);
+          rampPlaybackRate(0.76, 650);
+          // Relax slightly into warm submerged lounge after landing
+          setTimeout(() => {
+            if (isSubmerged && musicPlaying) {
+              sweepFilterTo(1450, 1.4, 1.0);
+              rampPlaybackRate(0.92, 1200);
+            }
+          }, 1150);
+        } else {
+          sweepFilterTo(1450, 0.85, 1.0);
+          rampPlaybackRate(0.92, 850);
+        }
+      } else {
+        // Resurface to crystal-clear hero sound
+        sweepFilterTo(20000, 0.85, 0.7);
+        rampPlaybackRate(1.0, 850);
+      }
+    }
 
     function updateMusicUI(isPlaying) {
       musicPlaying = isPlaying;
-      musicToggle.classList.toggle('is-playing', isPlaying);
-      musicToggle.setAttribute('aria-pressed', String(isPlaying));
-      musicLabel.textContent = isPlaying ? 'Sound On' : (userMuted ? 'Muted' : 'Sound');
+      [musicToggle, heroSoundBtn].forEach(btn => {
+        if (!btn) return;
+        btn.classList.toggle('is-playing', isPlaying);
+        btn.setAttribute('aria-pressed', String(isPlaying));
+      });
+      if (musicLabel) {
+        if (!isPlaying) {
+          musicLabel.textContent = userMuted ? 'Muted' : 'Sound';
+        } else {
+          musicLabel.textContent = isSubmerged ? 'Underwater' : 'Sound On';
+        }
+      }
     }
 
     function fadeVolumeTo(target, duration = 1600, onDone) {
@@ -1803,7 +2701,6 @@
 
       function step(now) {
         const progress = Math.min((now - startTime) / duration, 1);
-        // Smooth ease-out curve so volume feels natural
         const eased = 1 - Math.pow(1 - progress, 3);
         bgMusic.volume = Math.max(0, Math.min(1, startVol + (target - startVol) * eased));
         if (progress < 1) {
@@ -1820,8 +2717,9 @@
       document.removeEventListener('keydown', handleFirstTap);
     }
 
-    function startAmbientMusic({ fromToggle = false } = {}) {
+    function startAmbientMusic({ fromToggle = false, onStarted = null } = {}) {
       if (!bgMusic) return;
+      ensureAudioGraph();
       bgMusic.volume = 0;
       const playPromise = bgMusic.play();
       if (playPromise !== undefined) {
@@ -1831,7 +2729,16 @@
             removeFirstTapListeners();
             userMuted = false;
             updateMusicUI(true);
-            fadeVolumeTo(AMBIENT_TARGET_VOL, fromToggle ? 800 : 1800);
+            // Match current surface / underwater state immediately
+            if (isSubmerged) {
+              sweepFilterTo(1450, 0.35, 1.0);
+              rampPlaybackRate(0.92, 350);
+            } else {
+              sweepFilterTo(20000, 0.35, 0.7);
+              rampPlaybackRate(1.0, 350);
+            }
+            fadeVolumeTo(AMBIENT_TARGET_VOL, fromToggle ? 700 : 1600);
+            if (typeof onStarted === 'function') onStarted();
           })
           .catch(() => {
             updateMusicUI(false);
@@ -1866,17 +2773,13 @@
 
     function handleFirstTap(e) {
       if (firstTapHandled || userMuted) return;
-      // Skip if user clicked the music button itself or opened a video directly
-      if (e.target.closest && e.target.closest('#musicToggle, .tv-screen, .project-card, .reel-card')) {
+      if (e.target.closest && e.target.closest('#musicToggle, #heroSoundBtn, .tv-screen, .project-card, .reel-card, [data-dive-target]')) {
         return;
       }
       startAmbientMusic({ fromToggle: false });
     }
 
-    document.addEventListener('pointerdown', handleFirstTap);
-    document.addEventListener('keydown', handleFirstTap);
-
-    musicToggle.addEventListener('click', () => {
+    function toggleMusic() {
       firstTapHandled = true;
       removeFirstTapListeners();
       pausedForVideo = false;
@@ -1885,7 +2788,13 @@
       } else {
         startAmbientMusic({ fromToggle: true });
       }
-    });
+    }
+
+    document.addEventListener('pointerdown', handleFirstTap);
+    document.addEventListener('keydown', handleFirstTap);
+    if (musicToggle) musicToggle.addEventListener('click', toggleMusic);
+    if (heroSoundBtn) heroSoundBtn.addEventListener('click', toggleMusic);
+
 
     // Scroll Reveal Observer
     const observer = new IntersectionObserver(entries => {
@@ -2072,18 +2981,366 @@
       window.addEventListener('resize', resizeCanvas, { passive: true });
       window.addEventListener('scroll', updateScrollState, { passive: true });
 
-      for (let c = 0; c < CONCURRENCY; c++) loadNext();
+      // Defer 293-frame background preload slightly so the opening hero scene + music load instantaneously
+      let framesStarted = false;
+      function beginFramePreload() {
+        if (framesStarted) return;
+        framesStarted = true;
+        for (let c = 0; c < CONCURRENCY; c++) loadNext();
+      }
+      setTimeout(beginFramePreload, 1400);
+      window.addEventListener('scroll', () => {
+        if (window.scrollY > 180) beginFramePreload();
+      }, { passive: true });
       requestAnimationFrame(animate);
     })();
 
-    // Custom Cursor
+    // ============================================
+    // UNSEEN-INSPIRED HERO PHYSICS, WATER RIPPLES & DEEP DIVE
+    // ============================================
+    (function initUnseenHero() {
+      const hero = document.getElementById('unseenHero');
+      const bgWrap = document.getElementById('unseenBgWrap');
+      const eyebrow = document.getElementById('unseenEyebrow');
+      const line1 = document.getElementById('unseenLine1');
+      const line2 = document.getElementById('unseenLine2');
+      const ctaWrap = document.getElementById('unseenCtaWrap');
+      const diveBtn = document.getElementById('diveBtn');
+      const canvas = document.getElementById('heroAtmosphereCanvas');
+      const diveOverlay = document.getElementById('diveOverlay');
+      const diveBubbles = document.getElementById('diveBubbles');
+      const surfaceNavLink = document.getElementById('surfaceNavLink');
+
+      if (!hero || !canvas) return;
+      const ctx = canvas.getContext('2d');
+      const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      let w = 0;
+      let h = 0;
+      let heroVisible = true;
+      let targetMx = 0; // normalized -1 .. 1
+      let targetMy = 0;
+      let mx = 0;
+      let my = 0;
+      let prevPx = 0;
+      let prevPy = 0;
+      let cursorVel = 0;
+      let lastRippleAt = 0;
+      let isDiving = false;
+
+      // Floating dust motes + cursor water ripples
+      const motes = [];
+      const ripples = [];
+
+      function resize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        w = hero.clientWidth || window.innerWidth;
+        h = hero.clientHeight || window.innerHeight;
+        canvas.width = Math.max(1, Math.round(w * dpr));
+        canvas.height = Math.max(1, Math.round(h * dpr));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        if (motes.length === 0) {
+          const count = Math.min(48, Math.max(22, Math.round(w / 32)));
+          for (let i = 0; i < count; i++) {
+            motes.push({
+              x: Math.random() * w,
+              y: Math.random() * h,
+              r: 0.9 + Math.random() * 2.1,
+              vx: (Math.random() - 0.5) * 0.18,
+              vy: -0.06 - Math.random() * 0.16,
+              phase: Math.random() * Math.PI * 2,
+              alpha: 0.25 + Math.random() * 0.5
+            });
+          }
+        }
+      }
+
+      hero.addEventListener('pointermove', e => {
+        const rect = hero.getBoundingClientRect();
+        const px = e.clientX - rect.left;
+        const py = e.clientY - rect.top;
+
+        targetMx = (px / Math.max(1, rect.width)) * 2 - 1;
+        targetMy = (py / Math.max(1, rect.height)) * 2 - 1;
+
+        hero.style.setProperty('--mx', `${(px / Math.max(1, rect.width)) * 100}%`);
+        hero.style.setProperty('--my', `${(py / Math.max(1, rect.height)) * 100}%`);
+
+        const dist = Math.hypot(px - prevPx, py - prevPy);
+        cursorVel = Math.min(2.2, dist / 24);
+        prevPx = px;
+        prevPy = py;
+
+        const now = performance.now();
+        if (!prefersReduced && now - lastRippleAt > 90 && dist > 6) {
+          ripples.push({
+            x: px,
+            y: py,
+            r: 6,
+            maxR: py > rect.height * 0.68 ? 115 : 68,
+            alpha: py > rect.height * 0.68 ? 0.34 : 0.18,
+            isWater: py > rect.height * 0.68
+          });
+          if (ripples.length > 18) ripples.shift();
+          lastRippleAt = now;
+        }
+      }, { passive: true });
+
+      hero.addEventListener('pointerleave', () => {
+        targetMx = 0;
+        targetMy = 0;
+      });
+
+      function tick(time) {
+        if (heroVisible && !prefersReduced) {
+          // Smooth spring interpolation for silky motion
+          mx += (targetMx - mx) * 0.065;
+          my += (targetMy - my) * 0.065;
+          cursorVel *= 0.92;
+
+          const t = time * 0.001;
+          const wiggleX = Math.sin(t * 1.15) * 3.5;
+          const wiggleY = Math.cos(t * 0.9) * 3;
+
+          // Real-time 3D parallax + subtle tilt on architectural scene
+          if (bgWrap) {
+            const bgX = -mx * 24 + wiggleX * 0.45;
+            const bgY = -my * 16 + wiggleY * 0.45;
+            const rx = -my * 1.6;
+            const ry = mx * 2.1;
+            const zoom = 1.03 + cursorVel * 0.009;
+            bgWrap.style.transform = `translate3d(${bgX.toFixed(2)}px, ${bgY.toFixed(2)}px, 0) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) scale(${zoom.toFixed(4)})`;
+          }
+
+          // Floating, reactive wiggle on typography planes (different depths!)
+          if (eyebrow) {
+            eyebrow.style.transform = `translate3d(${(mx * 10).toFixed(2)}px, ${(my * 7).toFixed(2)}px, 0)`;
+          }
+          if (line1) {
+            const rot1 = mx * 1.45 + Math.sin(t * 1.6 + mx) * (0.4 + cursorVel * 0.7);
+            line1.style.transform = `translate3d(${(mx * 20 + wiggleX).toFixed(2)}px, ${(my * 13).toFixed(2)}px, 0) rotate(${rot1.toFixed(2)}deg)`;
+          }
+          if (line2) {
+            const rot2 = -mx * 1.2 + Math.cos(t * 1.45 - mx) * (0.35 + cursorVel * 0.65);
+            line2.style.transform = `translate3d(${(mx * 14 - wiggleX * 0.7).toFixed(2)}px, ${(my * 10).toFixed(2)}px, 0) rotate(${rot2.toFixed(2)}deg)`;
+          }
+          if (ctaWrap) {
+            ctaWrap.style.transform = `translate3d(${(mx * 12).toFixed(2)}px, ${(my * 9).toFixed(2)}px, 0)`;
+          }
+
+          // Draw live water shimmer + floating light motes + cursor ripples
+          ctx.clearRect(0, 0, w, h);
+
+          // Bottom pool gentle horizontal light caustics
+          const poolTop = h * 0.76;
+          ctx.save();
+          for (let i = 0; i < 6; i++) {
+            const ry = poolTop + (i / 6) * (h - poolTop) + Math.sin(t * 1.2 + i * 1.1) * 4;
+            const shift = Math.sin(t * 0.9 + i * 0.8) * 28 + mx * (14 + i * 6);
+            const grad = ctx.createLinearGradient(w * 0.1 + shift, ry, w * 0.9 + shift, ry);
+            grad.addColorStop(0, 'rgba(255,255,255,0)');
+            grad.addColorStop(0.5, `rgba(240, 252, 248, ${(0.09 + Math.abs(mx) * 0.05).toFixed(3)})`);
+            grad.addColorStop(1, 'rgba(255,255,255,0)');
+            ctx.strokeStyle = grad;
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.moveTo(w * 0.05 + shift, ry);
+            ctx.quadraticCurveTo(w * 0.5 + shift * 0.4, ry + Math.sin(t * 2 + i) * 5, w * 0.95 + shift, ry);
+            ctx.stroke();
+          }
+          ctx.restore();
+
+          // Luminous drifting dust motes (repelled gently by cursor)
+          const cpx = ((mx + 1) / 2) * w;
+          const cpy = ((my + 1) / 2) * h;
+          for (let i = 0; i < motes.length; i++) {
+            const m = motes[i];
+            m.x += m.vx + Math.sin(t * 0.8 + m.phase) * 0.22;
+            m.y += m.vy;
+
+            const dx = m.x - cpx;
+            const dy = m.y - cpy;
+            const d = Math.hypot(dx, dy);
+            if (d < 130 && d > 1) {
+              const push = (1 - d / 130) * 1.2;
+              m.x += (dx / d) * push;
+              m.y += (dy / d) * push;
+            }
+
+            if (m.y < -8) { m.y = h + 8; m.x = Math.random() * w; }
+            if (m.x < -8) m.x = w + 8;
+            if (m.x > w + 8) m.x = -8;
+
+            const twinkle = 0.65 + 0.35 * Math.sin(t * 2.1 + m.phase);
+            ctx.fillStyle = `rgba(255, 252, 244, ${(m.alpha * twinkle).toFixed(3)})`;
+            ctx.beginPath();
+            ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Expanding soft ripple rings along cursor trail
+          for (let i = ripples.length - 1; i >= 0; i--) {
+            const rp = ripples[i];
+            rp.r += rp.isWater ? 1.55 : 1.15;
+            rp.alpha *= rp.isWater ? 0.96 : 0.945;
+            if (rp.alpha < 0.015 || rp.r > rp.maxR) {
+              ripples.splice(i, 1);
+              continue;
+            }
+            ctx.save();
+            ctx.strokeStyle = rp.isWater
+              ? `rgba(232, 255, 248, ${rp.alpha.toFixed(3)})`
+              : `rgba(255, 255, 255, ${rp.alpha.toFixed(3)})`;
+            ctx.lineWidth = rp.isWater ? 1.3 : 0.9;
+            ctx.beginPath();
+            if (rp.isWater) {
+              ctx.ellipse(rp.x, rp.y, rp.r, rp.r * 0.32, 0, 0, Math.PI * 2);
+            } else {
+              ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+            }
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+        requestAnimationFrame(tick);
+      }
+
+      // Magnetic pull effect specifically on the View my work pill
+      if (diveBtn && !prefersReduced) {
+        diveBtn.addEventListener('pointermove', e => {
+          const r = diveBtn.getBoundingClientRect();
+          const ox = (e.clientX - (r.left + r.width / 2)) * 0.28;
+          const oy = (e.clientY - (r.top + r.height / 2)) * 0.34;
+          diveBtn.style.transform = `translate3d(${ox.toFixed(1)}px, ${oy.toFixed(1)}px, 0)`;
+        });
+        diveBtn.addEventListener('pointerleave', () => {
+          diveBtn.style.transform = '';
+        });
+      }
+
+      // Spawn delicate rising bubbles during the Deep Dive transition
+      function spawnDiveBubbles() {
+        if (!diveBubbles) return;
+        diveBubbles.innerHTML = '';
+        for (let i = 0; i < 20; i++) {
+          const b = document.createElement('span');
+          b.className = 'dive-bubble';
+          const size = 8 + Math.random() * 26;
+          b.style.width = `${size}px`;
+          b.style.height = `${size}px`;
+          b.style.left = `${Math.random() * 100}%`;
+          b.style.animationDelay = `${Math.random() * 0.32}s`;
+          b.style.animationDuration = `${0.95 + Math.random() * 0.55}s`;
+          b.style.setProperty('--bx', `${(Math.random() - 0.5) * 70}px`);
+          diveBubbles.appendChild(b);
+        }
+      }
+
+      // Signature Deep Dive transition + underwater sound morph
+      function triggerDeepDive(targetSelector) {
+        if (isDiving) return;
+        isDiving = true;
+
+        // Kick off music inside user gesture if not muted and not started yet
+        if (!musicPlaying && !userMuted) {
+          startAmbientMusic({
+            fromToggle: false,
+            onStarted: () => applySubmergedAudio(true, true)
+          });
+        } else {
+          applySubmergedAudio(true, true);
+        }
+        playWaterTransitionSfx('dive');
+
+        hero.classList.add('is-diving');
+        if (diveOverlay) {
+          spawnDiveBubbles();
+          diveOverlay.classList.remove('is-active');
+          void diveOverlay.offsetWidth; // restart animation cleanly
+          diveOverlay.classList.add('is-active');
+        }
+
+        const targetEl = document.querySelector(targetSelector || '#portfolioStart');
+
+        // Jump right beneath the water curtain peak so reveal feels seamless
+        setTimeout(() => {
+          if (targetEl) {
+            targetEl.scrollIntoView({ behavior: 'auto', block: 'start' });
+          }
+          document.body.classList.remove('in-unseen-hero');
+        }, 580);
+
+        setTimeout(() => {
+          hero.classList.remove('is-diving');
+          if (diveOverlay) diveOverlay.classList.remove('is-active');
+          isDiving = false;
+        }, 1400);
+      }
+
+      // Attach deep-dive handler to all hero dive triggers
+      document.querySelectorAll('[data-dive-target]').forEach(el => {
+        el.addEventListener('click', e => {
+          e.preventDefault();
+          const target = el.getAttribute('data-dive-target') || '#portfolioStart';
+          triggerDeepDive(target);
+        });
+      });
+
+      // Resurface SFX when clicking Intro ↑ in portfolio header
+      if (surfaceNavLink) {
+        surfaceNavLink.addEventListener('click', () => {
+          playWaterTransitionSfx('surface');
+          applySubmergedAudio(false, false);
+        });
+      }
+
+      // Auto-sync hero / submerged audio & floating sound pill on natural scrolling
+      const heroObserver = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          heroVisible = entry.isIntersecting;
+          const inHero = entry.intersectionRatio > 0.35;
+          document.body.classList.toggle('in-unseen-hero', inHero);
+          if (!isDiving) {
+            if (!inHero && !isSubmerged) {
+              applySubmergedAudio(true, false);
+            } else if (inHero && isSubmerged) {
+              applySubmergedAudio(false, false);
+            }
+          }
+        });
+      }, { threshold: [0, 0.35, 0.7] });
+
+      heroObserver.observe(hero);
+
+      resize();
+      window.addEventListener('resize', resize, { passive: true });
+      requestAnimationFrame(tick);
+    })();
+
+    // Custom Hollow Ring Cursor (smooth spring lag like unseen.co)
     const cursor = document.getElementById('cursor');
+    let cx = window.innerWidth / 2;
+    let cy = window.innerHeight / 2;
+    let tx = cx;
+    let ty = cy;
+
     document.addEventListener('mousemove', e => {
-      cursor.style.left = e.clientX + 'px';
-      cursor.style.top = e.clientY + 'px';
-    });
+      tx = e.clientX;
+      ty = e.clientY;
+      cursor.classList.toggle('is-over-hero', !!e.target.closest('#unseenHero'));
+    }, { passive: true });
+
+    (function moveCursor() {
+      cx += (tx - cx) * 0.16;
+      cy += (ty - cy) * 0.16;
+      cursor.style.left = `${cx.toFixed(1)}px`;
+      cursor.style.top = `${cy.toFixed(1)}px`;
+      requestAnimationFrame(moveCursor);
+    })();
+
     document.addEventListener('mouseover', e => {
-      if (e.target.closest('a, button, .project-card, .reel-card, .tv-screen, .music-toggle, .scroll-skip')) {
+      if (e.target.closest('a, button, .project-card, .reel-card, .tv-screen, .music-toggle, .scroll-skip, .unseen-title')) {
         cursor.classList.add('active');
       } else {
         cursor.classList.remove('active');
