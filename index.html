@@ -68,7 +68,7 @@
                   border-color 0.25s ease,
                   opacity 0.25s ease;
       z-index: 10002;
-      will-change: left, top;
+      will-change: transform;
     }
 
     .cursor-dot::after {
@@ -1530,16 +1530,15 @@
       100% { border-radius: 48% 52% 46% 54% / 54% 46% 56% 44%; }
     }
 
-    /* Subtle RGB edge lens aberration responding to cursor speed */
+    /* Static delicate optical edge glow (zero per-frame repaint) */
     .unseen-chroma-edges {
       position: absolute;
       inset: 0;
       pointer-events: none;
       z-index: 4;
       box-shadow:
-        inset 6px 0 30px rgba(154, 198, 224, var(--ab, 0.16)),
-        inset -6px 0 30px rgba(232, 168, 164, var(--ab, 0.16));
-      transition: box-shadow 0.25s ease;
+        inset 6px 0 30px rgba(154, 198, 224, 0.14),
+        inset -6px 0 30px rgba(232, 168, 164, 0.14);
     }
 
     /* Iridescent cursor halo */
@@ -1737,55 +1736,45 @@
       font-weight: 600;
       letter-spacing: 0.18em;
       text-transform: uppercase;
-      color: rgba(28, 24, 23, 0.76);
-      margin-bottom: 0.65rem;
-      will-change: transform;
-      text-shadow: 0 1px 18px rgba(255, 250, 246, 0.75);
+      color: rgba(33, 29, 36, 0.72);
+      margin-bottom: 0.75rem;
     }
 
-    .unseen-title {
+    /* Rock-solid stationary headline — translucent charcoal-plum gradient */
+    .unseen-title,
+    .text-glass-clone {
       display: flex;
       flex-direction: column;
       align-items: center;
-      line-height: 0.88;
-      color: #1b1716;
+      text-align: center;
+      line-height: 0.92;
       user-select: none;
-      filter: url(#textLiquidFilter);
-      will-change: filter;
+    }
+
+    .unseen-title {
+      position: relative;
+      z-index: 7;
     }
 
     .unseen-line-1,
     .unseen-line-2 {
       position: relative;
       display: inline-block;
-      will-change: transform;
-      text-shadow: 0 4px 34px rgba(255, 248, 242, 0.52);
-    }
-
-    /* Dual RGB Chromatic Fringing Ghosts along the letter edges */
-    .unseen-line-1::before,
-    .unseen-line-1::after,
-    .unseen-line-2::before,
-    .unseen-line-2::after {
-      content: attr(data-text);
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      opacity: var(--rgb-op, 0);
-      transition: opacity 0.25s ease;
-      mix-blend-mode: multiply;
-    }
-
-    .unseen-line-1::before,
-    .unseen-line-2::before {
-      color: rgba(235, 78, 92, 0.58);
-      transform: translate3d(var(--rgb-rx, -2px), var(--rgb-ry, 0px), 0);
-    }
-
-    .unseen-line-1::after,
-    .unseen-line-2::after {
-      color: rgba(54, 178, 214, 0.58);
-      transform: translate3d(var(--rgb-cx, 2px), var(--rgb-cy, 0px), 0);
+      padding: 0.04em 0.08em; /* breathing room so italic swashes never clip */
+      background: linear-gradient(
+        118deg,
+        #1e1b22 0%,
+        #211d24 24%,
+        #5e596e 50%,
+        #b8aab8 68%,
+        #322c3a 86%,
+        #1e1b22 100%
+      );
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      -webkit-text-fill-color: transparent;
+      opacity: 0.92;
     }
 
     .unseen-line-1 {
@@ -1801,23 +1790,107 @@
       font-weight: 500;
       font-size: clamp(2.9rem, 7.5vw, 6.1rem);
       letter-spacing: -0.025em;
-      margin-top: -0.02em;
+      margin-top: -0.08em;
     }
 
-    .unseen-float-word {
-      display: inline-block;
-      animation: gentleFloat 6s ease-in-out infinite;
+    /* Localized 60fps Circular Glass-Refraction Lens (pure GPU translate3d + scale) */
+    .text-glass-lens {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 156px;
+      height: 156px;
+      border-radius: 50%;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 12;
+      opacity: 0;
+      will-change: transform, opacity;
+      transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      background:
+        radial-gradient(circle at 30% 26%, rgba(255, 252, 250, 0.34) 0%, rgba(226, 218, 238, 0.1) 48%, rgba(162, 152, 178, 0.14) 100%);
+      backdrop-filter: brightness(1.06) saturate(1.18);
+      -webkit-backdrop-filter: brightness(1.06) saturate(1.18);
+      box-shadow:
+        inset 0 2px 10px rgba(255, 255, 255, 0.58),
+        inset 0 -8px 18px rgba(94, 89, 110, 0.22),
+        0 14px 36px rgba(42, 34, 48, 0.16);
     }
 
-    .unseen-line-2 .unseen-float-word {
-      animation-delay: -2.1s;
-      animation-duration: 6.8s;
+    .text-glass-lens.is-visible {
+      opacity: 1;
     }
 
-    @keyframes gentleFloat {
-      0%, 100% { transform: translateY(0px) rotate(0deg); }
-      35% { transform: translateY(-6px) rotate(0.55deg); }
-      70% { transform: translateY(3px) rotate(-0.4deg); }
+    /* Delicate iridescent glass rim around lens */
+    .text-glass-lens::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      padding: 1.5px;
+      background: conic-gradient(
+        from 210deg,
+        rgba(255, 255, 255, 0.85),
+        rgba(208, 194, 232, 0.65),
+        rgba(182, 224, 232, 0.55),
+        rgba(244, 204, 208, 0.65),
+        rgba(255, 252, 248, 0.85)
+      );
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    /* Subtle curved specular highlight glint on glass droplet */
+    .text-glass-lens::after {
+      content: "";
+      position: absolute;
+      top: 12%;
+      left: 16%;
+      width: 34%;
+      height: 16%;
+      border-radius: 50%;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0));
+      transform: rotate(-28deg);
+      filter: blur(2px);
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .text-glass-clone {
+      position: absolute;
+      top: 0;
+      left: 0;
+      transform-origin: 0 0;
+      will-change: transform;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Slightly more luminous refraction tint on the magnified letters inside the glass */
+    .text-glass-clone .unseen-line-1,
+    .text-glass-clone .unseen-line-2 {
+      background: linear-gradient(
+        118deg,
+        #191520 0%,
+        #322b40 28%,
+        #6d6580 54%,
+        #ddd0da 72%,
+        #2b2535 90%,
+        #191520 100%
+      );
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      -webkit-text-fill-color: transparent;
+      opacity: 0.96;
+    }
+
+    /* Hide small hollow cursor ring when glass lens takes over */
+    .cursor-dot.is-hidden-for-lens {
+      opacity: 0;
     }
 
     /* Soft Cream Liquid-Glass Magnetic CTA Pill */
@@ -2137,16 +2210,6 @@
 </head>
 <body class="view-hero">
 
-  <!-- Hidden SVG Filter for Real-Time Cursor Liquid Text Ripple -->
-  <svg width="0" height="0" style="position:absolute;pointer-events:none;" aria-hidden="true">
-    <defs>
-      <filter id="textLiquidFilter" x="-15%" y="-15%" width="130%" height="130%">
-        <feTurbulence id="liquidTurbulence" type="fractalNoise" baseFrequency="0.014 0.036" numOctaves="2" seed="4" result="noise" />
-        <feDisplacementMap id="liquidDisplacement" in="SourceGraphic" in2="noise" scale="0" xChannelSelector="R" yChannelSelector="G" />
-      </filter>
-    </defs>
-  </svg>
-
   <!-- Live Flickering Analog "Burning / 16mm" Film-Grain Overlay & Warm Vignette -->
   <canvas id="filmGrainCanvas" aria-hidden="true"></canvas>
   <div class="global-warm-vignette" aria-hidden="true"></div>
@@ -2207,12 +2270,12 @@
       </nav>
     </div>
 
-    <!-- Center Floating Editorial Headline (Italic Serif + Wide Clean Sans + RGB Fringing) -->
+    <!-- Center Stationary Editorial Headline (Charcoal-Plum Gradient + Localized Glass Lens) -->
     <div class="unseen-center" id="unseenCenter">
       <p class="unseen-eyebrow" id="unseenEyebrow">A motion, video &amp; visual storytelling studio</p>
       <h1 class="unseen-title" id="unseenTitle">
-        <span class="unseen-line-1" id="unseenLine1" data-text="Crafting the"><span class="unseen-float-word">Crafting the</span></span>
-        <span class="unseen-line-2" id="unseenLine2" data-text="unexpected"><span class="unseen-float-word">unexpected</span></span>
+        <span class="unseen-line-1" id="unseenLine1">Crafting the</span>
+        <span class="unseen-line-2" id="unseenLine2">unexpected</span>
       </h1>
       <div class="unseen-cta-wrap" id="unseenCtaWrap">
         <button class="unseen-cta" id="diveBtn" type="button" data-dive-target="#portfolioStart">
@@ -2240,6 +2303,14 @@
       </button>
 
       <span class="unseen-copy">©2026</span>
+    </div>
+
+    <!-- Localized 60fps Circular Glass-Refraction Lens (magnifies letters under cursor only) -->
+    <div class="text-glass-lens" id="textGlassLens" aria-hidden="true">
+      <div class="text-glass-clone" id="textGlassClone">
+        <span class="unseen-line-1">Crafting the</span>
+        <span class="unseen-line-2">unexpected</span>
+      </div>
     </div>
   </section>
 
@@ -3432,15 +3503,11 @@
       const hero = document.getElementById('unseenHero');
       const bgWrap = document.getElementById('unseenBgWrap');
       const godRays = document.getElementById('marsGodRays');
-      const chromaEdges = document.getElementById('chromaEdges');
       const orbs = Array.from(document.querySelectorAll('.liquid-orb'));
-      const eyebrow = document.getElementById('unseenEyebrow');
-      const line1 = document.getElementById('unseenLine1');
-      const line2 = document.getElementById('unseenLine2');
       const titleEl = document.getElementById('unseenTitle');
-      const liquidDisp = document.getElementById('liquidDisplacement');
-      const liquidTurb = document.getElementById('liquidTurbulence');
-      const ctaWrap = document.getElementById('unseenCtaWrap');
+      const glassLens = document.getElementById('textGlassLens');
+      const glassClone = document.getElementById('textGlassClone');
+      const cursorDot = document.getElementById('cursor');
       const diveBtn = document.getElementById('diveBtn');
       const canvas = document.getElementById('heroAtmosphereCanvas');
       const diveOverlay = document.getElementById('diveOverlay');
@@ -3456,12 +3523,40 @@
       let w = 0;
       let h = 0;
       let inHeroMode = true;
-      let liquidEnergy = 0;
-      let overTitle = false;
-      if (titleEl) {
-        titleEl.addEventListener('pointerenter', () => { overTitle = true; }, { passive: true });
-        titleEl.addEventListener('pointerleave', () => { overTitle = false; }, { passive: true });
+
+      // Localized 60fps Glass-Refraction Lens state (lerp 0.1)
+      const LENS_R = 78; // half of 156px diameter
+      const LENS_ZOOM = 1.15;
+      let titleRect = null;
+      let lensActive = false;
+      let lensTargetX = 0;
+      let lensTargetY = 0;
+      let lensX = 0;
+      let lensY = 0;
+
+      function measureTitle() {
+        if (!titleEl || !inHeroMode) return;
+        const r = titleEl.getBoundingClientRect();
+        if (r.width > 0 && r.height > 0) {
+          titleRect = { left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width, height: r.height };
+          if (glassClone) {
+            glassClone.style.width = `${r.width}px`;
+            glassClone.style.height = `${r.height}px`;
+          }
+        }
       }
+
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(measureTitle);
+      }
+
+      function setLensVisible(show) {
+        if (show === lensActive) return;
+        lensActive = show;
+        if (glassLens) glassLens.classList.toggle('is-visible', show);
+        if (cursorDot) cursorDot.classList.toggle('is-hidden-for-lens', show);
+      }
+
       let targetMx = 0;
       let targetMy = 0;
       let mx = 0;
@@ -3513,6 +3608,7 @@
             });
           }
         }
+        measureTitle();
       }
 
       hero.addEventListener('pointermove', e => {
@@ -3523,6 +3619,24 @@
 
         hero.style.setProperty('--mx', `${(px / Math.max(1, w)) * 100}%`);
         hero.style.setProperty('--my', `${(py / Math.max(1, h)) * 100}%`);
+
+        // Localized glass lens hit test using cached title rect (zero reflow!)
+        if (!prefersReduced && e.pointerType !== 'touch' && titleRect) {
+          const pad = 42;
+          const near =
+            px >= titleRect.left - pad &&
+            px <= titleRect.right + pad &&
+            py >= titleRect.top - pad &&
+            py <= titleRect.bottom + pad;
+          if (near && !lensActive) {
+            // Snap gently toward entry point on first hover so lens never flies across screen
+            lensX = px;
+            lensY = py;
+          }
+          lensTargetX = px;
+          lensTargetY = py;
+          setLensVisible(near);
+        }
 
         const dist = Math.hypot(px - prevPx, py - prevPy);
         cursorVel = Math.min(2.6, dist / 18);
@@ -3546,6 +3660,7 @@
       hero.addEventListener('pointerleave', () => {
         targetMx = 0;
         targetMy = 0;
+        setLensVisible(false);
       });
 
       function tick(time) {
@@ -3555,85 +3670,49 @@
           cursorVel *= 0.91;
 
           const t = time * 0.001;
-          const swayX = Math.sin(t * 1.1) * 7;
-          const swayY = Math.cos(t * 0.85) * 6;
+          const swayX = Math.sin(t * 1.1) * 6;
+          const swayY = Math.cos(t * 0.85) * 5;
 
-          // Strong expressive 3D liquid parallax & tilt on Mars underwater scene
+          // Pure GPU parallax & tilt on travertine courtyard scene
           if (bgWrap) {
-            const bgX = -mx * 36 + swayX;
-            const bgY = -my * 24 + swayY;
-            const rx = -my * 3.8;
-            const ry = mx * 4.8;
-            const zoom = 1.05 + cursorVel * 0.015;
+            const bgX = -mx * 28 + swayX;
+            const bgY = -my * 18 + swayY;
+            const rx = -my * 2.8;
+            const ry = mx * 3.6;
+            const zoom = 1.04 + cursorVel * 0.008;
             bgWrap.style.transform = `translate3d(${bgX.toFixed(2)}px, ${bgY.toFixed(2)}px, 0) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) scale(${zoom.toFixed(4)})`;
           }
 
-          // Dynamic RGB chromatic aberration edge shimmer on fast cursor movement
-          if (chromaEdges) {
-            const ab = Math.min(0.38, 0.14 + cursorVel * 0.11);
-            chromaEdges.style.setProperty('--ab', ab.toFixed(3));
-          }
-
-          // God-rays drift opposite the cursor
+          // GPU-only translate on god-rays (no marginLeft or dynamic blur!)
           if (godRays) {
-            const gx = mx * -26;
-            const gRot = mx * -4.5;
-            godRays.style.marginLeft = `${gx.toFixed(1)}px`;
-            godRays.style.filter = `blur(${(16 + cursorVel * 3).toFixed(1)}px)`;
-            godRays.style.opacity = String(Math.min(1, 0.78 + cursorVel * 0.08));
+            const gx = mx * -22;
+            godRays.style.transform = `translate3d(${gx.toFixed(1)}px, 0, 0)`;
           }
 
-          // 6 Floating 3D Liquid-Glass Orbs at independent Z-depths with figure-8 bobbing
+          // Soft floating liquid-glass orbs (pure GPU translate3d)
           orbs.forEach((orb, idx) => {
             const depth = parseFloat(orb.dataset.depth || '1');
-            const ox = mx * 34 * depth + Math.sin(t * (0.75 + idx * 0.12) + idx * 1.4) * (16 + depth * 6);
-            const oy = my * 24 * depth + Math.cos(t * (0.62 + idx * 0.1) + idx * 2.1) * (14 + depth * 5);
-            const rot = Math.sin(t * 0.5 + idx) * 14 + mx * 10 * depth;
-            const scale = 1 + Math.sin(t * 0.9 + idx * 1.7) * 0.06 + cursorVel * 0.02;
+            const ox = mx * 28 * depth + Math.sin(t * (0.75 + idx * 0.12) + idx * 1.4) * (14 + depth * 5);
+            const oy = my * 20 * depth + Math.cos(t * (0.62 + idx * 0.1) + idx * 2.1) * (12 + depth * 4);
+            const rot = Math.sin(t * 0.5 + idx) * 12 + mx * 8 * depth;
+            const scale = 1 + Math.sin(t * 0.9 + idx * 1.7) * 0.05;
             orb.style.transform = `translate3d(${ox.toFixed(1)}px, ${oy.toFixed(1)}px, 0) rotate(${rot.toFixed(1)}deg) scale(${scale.toFixed(3)})`;
           });
 
-          // Floating, reactive 3D wiggle on hero typography planes
-          if (eyebrow) {
-            eyebrow.style.transform = `translate3d(${(mx * 16).toFixed(1)}px, ${(my * 11).toFixed(1)}px, 0)`;
-          }
-          if (line1) {
-            const rot1 = mx * 2.2 + Math.sin(t * 1.55 + mx) * (0.65 + cursorVel * 1.1);
-            const sk1 = Math.sin(t * 1.1) * 0.6 + cursorVel * mx * 1.8;
-            line1.style.transform = `translate3d(${(mx * 28 + swayX * 0.8).toFixed(1)}px, ${(my * 18 + swayY * 0.5).toFixed(1)}px, 0) rotate(${rot1.toFixed(2)}deg) skewX(${sk1.toFixed(2)}deg)`;
-          }
-          if (line2) {
-            const rot2 = -mx * 1.9 + Math.cos(t * 1.4 - mx) * (0.6 + cursorVel * 0.95);
-            const sk2 = -Math.cos(t * 1.0) * 0.55 - cursorVel * mx * 1.5;
-            line2.style.transform = `translate3d(${(mx * 20 - swayX * 0.6).toFixed(1)}px, ${(my * 14 - swayY * 0.4).toFixed(1)}px, 0) rotate(${rot2.toFixed(2)}deg) skewX(${sk2.toFixed(2)}deg)`;
-          }
+          // Locked 60fps Localized Circular Glass-Refraction Lens (lerp 0.1, pure GPU transforms!)
+          if (glassLens && glassClone && titleRect && (lensActive || Math.abs(lensTargetX - lensX) > 0.25)) {
+            lensX += (lensTargetX - lensX) * 0.1;
+            lensY += (lensTargetY - lensY) * 0.1;
 
-          // Real-time liquid wobble & RGB chromatic aberration fringing on hero letters!
-          const targetEnergy = (overTitle ? 1.0 : 0) + cursorVel * 0.55;
-          liquidEnergy += (Math.min(1.6, targetEnergy) - liquidEnergy) * 0.1;
-          if (liquidDisp && liquidTurb) {
-            const scaleVal = liquidEnergy > 0.03 ? (liquidEnergy * 8.5) : 0;
-            liquidDisp.setAttribute('scale', scaleVal.toFixed(2));
-            if (liquidEnergy > 0.04) {
-              const bx = 0.012 + Math.sin(t * 2.2) * 0.005;
-              const by = 0.032 + Math.cos(t * 1.9) * 0.008;
-              liquidTurb.setAttribute('baseFrequency', `${bx.toFixed(4)} ${by.toFixed(4)}`);
-            }
-          }
-          const rgbShift = Math.min(4.8, liquidEnergy * 3.1);
-          const rgbOp = Math.min(0.85, liquidEnergy * 0.72);
-          [line1, line2].forEach((el, idx) => {
-            if (!el) return;
-            const sign = idx === 0 ? 1 : -1;
-            el.style.setProperty('--rgb-op', rgbOp.toFixed(3));
-            el.style.setProperty('--rgb-rx', `${(-rgbShift * sign).toFixed(2)}px`);
-            el.style.setProperty('--rgb-ry', `${(my * rgbShift * 0.4).toFixed(2)}px`);
-            el.style.setProperty('--rgb-cx', `${(rgbShift * sign).toFixed(2)}px`);
-            el.style.setProperty('--rgb-cy', `${(-my * rgbShift * 0.4).toFixed(2)}px`);
-          });
+            const lx = lensX - LENS_R;
+            const ly = lensY - LENS_R;
+            glassLens.style.transform = `translate3d(${lx.toFixed(2)}px, ${ly.toFixed(2)}px, 0)`;
 
-          if (ctaWrap) {
-            ctaWrap.style.transform = `translate3d(${(mx * 18).toFixed(1)}px, ${(my * 13).toFixed(1)}px, 0)`;
+            const ux = lensX - titleRect.left;
+            const uy = lensY - titleRect.top;
+            const tx = LENS_R - ux * LENS_ZOOM;
+            const ty = LENS_R - uy * LENS_ZOOM;
+            glassClone.style.transform = `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0) scale(${LENS_ZOOM})`;
           }
 
           // 60fps Atmosphere Canvas (warm cream / lavender caustic ribbons + plankton + ripples)
@@ -3766,6 +3845,7 @@
       function triggerDeepDive(targetSelector) {
         if (isTransitioning) return;
         isTransitioning = true;
+        setLensVisible(false);
 
         if (!musicPlaying && !userMuted) {
           startAmbientMusic({
@@ -3818,7 +3898,7 @@
         }, 1450);
       }
 
-      // Return to Mars Underwater Front Gate (Resurface transition!)
+      // Return to Travertine Hero Front Gate (Resurface transition!)
       function triggerResurface(e) {
         if (e) e.preventDefault();
         if (isTransitioning || inHeroMode) return;
@@ -3844,11 +3924,13 @@
           bodyEl.classList.remove('view-portfolio', 'is-resurfacing');
           hero.classList.add('is-entering');
           window.scrollTo({ top: 0, behavior: 'auto' });
+          setTimeout(measureTitle, 80);
         }, 560);
 
         setTimeout(() => {
           hero.classList.remove('is-entering');
           if (diveOverlay) diveOverlay.classList.remove('is-active', 'is-resurface');
+          measureTitle();
           isTransitioning = false;
         }, 1350);
       }
@@ -4052,13 +4134,12 @@
     (function moveCursor() {
       cx += (tx - cx) * 0.16;
       cy += (ty - cy) * 0.16;
-      cursor.style.left = `${cx.toFixed(1)}px`;
-      cursor.style.top = `${cy.toFixed(1)}px`;
+      cursor.style.transform = `translate3d(${cx.toFixed(1)}px, ${cy.toFixed(1)}px, 0) translate(-50%, -50%)`;
       requestAnimationFrame(moveCursor);
     })();
 
     document.addEventListener('mouseover', e => {
-      if (e.target.closest('a, button, .project-card, .reel-card, .tv-screen, .music-toggle, .scroll-skip, .unseen-title')) {
+      if (e.target.closest('a, button, .project-card, .reel-card, .tv-screen, .music-toggle, .scroll-skip')) {
         cursor.classList.add('active');
       } else {
         cursor.classList.remove('active');
