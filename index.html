@@ -310,52 +310,239 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      border: 4px solid #38332e;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
     }
 
-    .tv-screen::after {
-      content: "";
+    /* Poster layer (thumbnail + rotating Play Video badge + bottom bar) */
+    .reel-poster {
       position: absolute;
       inset: 0;
-      background: repeating-linear-gradient(
-        0deg,
-        rgba(255,255,255,0.03) 0px,
-        rgba(255,255,255,0.03) 1px,
-        transparent 1px,
-        transparent 3px
-      );
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.35s ease;
+    }
+
+    .tv-screen.is-playing .reel-poster {
+      opacity: 0;
       pointer-events: none;
     }
 
-    .play-btn {
-      width: 78px;
-      height: 78px;
+    .reel-poster-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .tv-screen:hover .reel-poster-img {
+      transform: scale(1.04);
+    }
+
+    .reel-poster-shade {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at center, rgba(10, 10, 9, 0.08) 0%, rgba(10, 10, 9, 0.32) 100%),
+        linear-gradient(to top, rgba(10, 10, 9, 0.62) 0%, rgba(10, 10, 9, 0) 38%);
+      pointer-events: none;
+    }
+
+    /* Rotating Circular "PLAY VIDEO" Badge (epic.net vibe) */
+    .reel-circle-btn {
+      position: relative;
+      z-index: 2;
+      width: 112px;
+      height: 112px;
       border-radius: 50%;
-      background: rgba(246, 243, 238, 0.95);
+      border: none;
+      background: rgba(246, 243, 238, 0.9);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       color: var(--ink);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.6rem;
-      padding-left: 5px;
-      box-shadow: 0 12px 30px rgba(0,0,0,0.35);
-      transition: transform 0.25s ease;
+      cursor: pointer;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.38);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), background 0.25s ease;
     }
 
-    .tv-screen:hover .play-btn {
-      transform: scale(1.12);
+    .tv-screen:hover .reel-circle-btn {
+      transform: scale(1.09);
+      background: #ffffff;
     }
 
-    .tv-label {
+    .reel-circle-text {
       position: absolute;
-      bottom: 14px;
-      left: 16px;
-      background: rgba(0,0,0,0.55);
-      padding: 0.3rem 0.75rem;
-      border-radius: 999px;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      animation: spinBadge 12s linear infinite;
+    }
+
+    .tv-screen:hover .reel-circle-text {
+      animation-duration: 6s;
+    }
+
+    .reel-circle-text text {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 9.2px;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      fill: var(--ink);
+    }
+
+    @keyframes spinBadge {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .reel-circle-icon {
+      position: relative;
+      z-index: 2;
+      width: 22px;
+      height: 22px;
+      margin-left: 3px;
+      fill: none;
+      stroke: var(--ink);
+      stroke-width: 1.8;
+      stroke-linejoin: round;
+    }
+
+    /* Sleek bottom control strip (epic.net style) */
+    .reel-bottom-bar {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 3;
+      padding: 0.7rem 0.95rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      color: #fff;
+    }
+
+    .reel-bar-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
       font-size: 0.78rem;
       font-weight: 600;
+      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.5);
+    }
+
+    .reel-bar-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .reel-icon-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(255, 255, 255, 0.14);
       backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+
+    .reel-icon-btn:hover {
+      background: rgba(255, 255, 255, 0.28);
+      transform: scale(1.08);
+    }
+
+    .reel-icon-btn svg {
+      width: 14px;
+      height: 14px;
+      fill: currentColor;
+    }
+
+    /* Active inline YouTube iframe container */
+    .reel-iframe-slot {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      background: #000;
+      display: none;
+    }
+
+    .tv-screen.is-playing .reel-iframe-slot {
+      display: block;
+    }
+
+    .reel-iframe-slot iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+
+    /* Subtle close button while playing inline so user can return to poster */
+    .reel-stop-btn {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      z-index: 5;
+      display: none;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.35rem 0.72rem;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: rgba(15, 14, 13, 0.72);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+      opacity: 0.85;
+      transition: opacity 0.2s ease, background 0.2s ease;
+    }
+
+    .tv-screen.is-playing .reel-stop-btn {
+      display: inline-flex;
+    }
+
+    .reel-stop-btn:hover {
+      opacity: 1;
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    @media (max-width: 600px) {
+      .reel-circle-btn {
+        width: 86px;
+        height: 86px;
+      }
+      .reel-circle-text text {
+        font-size: 9.8px;
+      }
+      .reel-circle-icon {
+        width: 18px;
+        height: 18px;
+      }
+      .reel-bottom-bar {
+        padding: 0.5rem 0.7rem;
+      }
     }
 
     .showreel-info h2 {
@@ -1194,9 +1381,51 @@
   <section>
     <div class="container reveal">
       <div class="showreel-box">
-        <div class="tv-screen" onclick="openVideo('2026 Showreel — Yogendra Meena', 'AiugWsRP2rs')">
-          <div class="play-btn">▶</div>
-          <span class="tv-label">Play 2026 Showreel (01:20)</span>
+        <div class="tv-screen" id="showreelPlayer" data-yt="AiugWsRP2rs" onclick="playShowreelInline()">
+          <!-- Poster view (thumbnail + rotating circular badge + bottom strip) -->
+          <div class="reel-poster">
+            <img
+              class="reel-poster-img"
+              src="https://i.ytimg.com/vi/AiugWsRP2rs/maxresdefault.jpg"
+              onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/AiugWsRP2rs/hqdefault.jpg';"
+              alt="2026 Showreel — Yogendra Meena"
+              loading="lazy"
+            />
+            <div class="reel-poster-shade" aria-hidden="true"></div>
+
+            <button class="reel-circle-btn" type="button" aria-label="Play 2026 Showreel inline">
+              <svg class="reel-circle-text" viewBox="0 0 112 112" aria-hidden="true">
+                <defs>
+                  <path id="reelTextCircle" d="M 56,56 m -43,0 a 43,43 0 1,1 86,0 a 43,43 0 1,1 -86,0" />
+                </defs>
+                <text>
+                  <textPath href="#reelTextCircle" startOffset="0%">PLAY VIDEO  •  PLAY VIDEO  •</textPath>
+                </text>
+              </svg>
+              <svg class="reel-circle-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <polygon points="6,4 20,12 6,20" />
+              </svg>
+            </button>
+
+            <div class="reel-bottom-bar">
+              <div class="reel-bar-left">
+                <span aria-hidden="true">▶</span>
+                <span>2026 Showreel (01:20)</span>
+              </div>
+              <div class="reel-bar-right">
+                <button class="reel-icon-btn" type="button" title="Play muted" aria-label="Play muted" onclick="event.stopPropagation(); playShowreelInline({ muted: true });">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5zm9.5 4.5-1.4-1.4L16 11.2l-3.1-3.1-1.4 1.4 3.1 3.1-3.1 3.1 1.4 1.4 3.1-3.1 3.1 3.1 1.4-1.4-3.1-3.1 3.1-3.1z"/></svg>
+                </button>
+                <button class="reel-icon-btn" type="button" title="Play fullscreen" aria-label="Play fullscreen" onclick="event.stopPropagation(); playShowreelInline({ fullscreen: true });">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Inline video player mounts right here on click (no popup modal) -->
+          <div class="reel-iframe-slot" id="showreelIframeSlot"></div>
+          <button class="reel-stop-btn" type="button" aria-label="Stop showreel" onclick="event.stopPropagation(); stopShowreelInline();">✕ Close</button>
         </div>
         <div class="showreel-info">
           <h2>Watch my latest reel.</h2>
@@ -1475,12 +1704,61 @@
       toastTimer = setTimeout(() => toast.classList.remove('show'), duration);
     }
 
+    // Inline Showreel Player (plays directly inside .tv-screen, no popup modal)
+    function playShowreelInline({ muted = false, fullscreen = false } = {}) {
+      const player = document.getElementById('showreelPlayer');
+      const slot = document.getElementById('showreelIframeSlot');
+      if (!player || !slot) return;
+      if (player.classList.contains('is-playing')) return;
+
+      const ytId = player.dataset.yt;
+      if (!muted) pauseMusicForVideo();
+
+      const params = new URLSearchParams({
+        autoplay: '1',
+        rel: '0',
+        modestbranding: '1',
+        playsinline: '1',
+        mute: muted ? '1' : '0'
+      });
+
+      const iframe = document.createElement('iframe');
+      iframe.src = `https://www.youtube.com/embed/${ytId}?${params.toString()}`;
+      iframe.title = '2026 Showreel — Yogendra Meena';
+      iframe.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+      iframe.allowFullscreen = true;
+
+      slot.innerHTML = '';
+      slot.appendChild(iframe);
+      player.classList.add('is-playing');
+
+      if (fullscreen) {
+        const req = player.requestFullscreen || player.webkitRequestFullscreen;
+        if (req) req.call(player);
+      }
+    }
+
+    function stopShowreelInline(silent = false) {
+      const player = document.getElementById('showreelPlayer');
+      const slot = document.getElementById('showreelIframeSlot');
+      if (!player || !slot) return;
+      if (!player.classList.contains('is-playing')) return;
+
+      if (document.fullscreenElement === player && document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+      }
+      player.classList.remove('is-playing');
+      slot.innerHTML = '';
+      if (!silent) resumeMusicAfterVideo();
+    }
+
     // Video Modal
     const modal = document.getElementById('videoModal');
     const modalFrame = document.getElementById('modalFrame');
     const modalTitle = document.getElementById('modalTitle');
 
     function openVideo(title, ytId) {
+      stopShowreelInline(true);
       pauseMusicForVideo();
       modalTitle.textContent = title;
       modalFrame.src = `https://www.youtube.com/embed/${ytId}?autoplay=1&rel=0`;
