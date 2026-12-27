@@ -2208,6 +2208,532 @@
         opacity: 0.45;
       }
     }
+
+    /* ============================================
+       MATCHSTICK STRIKE -> MOSAIC FIRE BURST -> NIGHT MODE REVEAL
+       Scroll-pinned over 280vh right before the footer (0% -> 100%)
+       ============================================ */
+    section.matchstick-section {
+      position: relative;
+      height: 280vh;
+      padding: 0;
+      margin: 0;
+      z-index: 3;
+    }
+
+    .ms-sticky {
+      position: sticky;
+      top: 0;
+      width: 100%;
+      height: 100vh;
+      height: 100svh;
+      overflow: hidden;
+      background: #F4F2EA;
+      isolation: isolate;
+    }
+
+    /* Shared full-bleed layers (Light base + Night revealed on top via exact stepped clip-path) */
+    .ms-layer {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 0 5vw clamp(7vh, 13vh, 17vh);
+      pointer-events: none;
+    }
+
+    .ms-light {
+      z-index: 1;
+      background: #F4F2EA;
+      color: #0D0D0D;
+    }
+
+    .ms-night {
+      z-index: 2;
+      background: #0E0A06;
+      color: #F5DFB8;
+      clip-path: polygon(100% 0, 100% 0, 100% 100%, 100% 100%);
+      will-change: clip-path;
+    }
+
+    .ms-night.is-interactive {
+      pointer-events: auto;
+    }
+
+    /* Dynamic warm radial amber/orange glow anchored at the lit matchstick flame */
+    .ms-night-glow {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at var(--flame-x, 82%) var(--flame-y, 62%),
+          rgba(255, 224, 152, 0.42) 0%,
+          rgba(255, 132, 42, 0.24) 18%,
+          rgba(166, 68, 16, 0.12) 38%,
+          rgba(14, 10, 6, 0) 68%);
+      will-change: opacity;
+    }
+
+    /* Subtle breathing glow modulation when flame is lit */
+    .ms-night.is-lit .ms-night-glow {
+      animation: msRoomGlow 2.4s ease-in-out infinite alternate;
+    }
+
+    @keyframes msRoomGlow {
+      0% { opacity: 0.88; }
+      50% { opacity: 1; }
+      100% { opacity: 0.92; }
+    }
+
+    /* Top-left Specimen Metadata Block */
+    .ms-meta {
+      position: absolute;
+      top: clamp(2.1rem, 8vh, 4.8rem);
+      left: clamp(1.4rem, 7vw, 6.2rem);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: clamp(0.66rem, 0.88vw, 0.82rem);
+      font-weight: 600;
+      line-height: 1.52;
+      letter-spacing: 0.055em;
+      text-transform: uppercase;
+      margin: 0;
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    .ms-light .ms-meta { color: #1A1A1A; }
+    .ms-night .ms-meta { color: #D9C7A7; }
+
+    /* Center Typography Stage (anchors guides, "THANK YOU", and contact details cleanly) */
+    .ms-stage-inner {
+      position: relative;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: clamp(1.5rem, 6vh, 4.5rem);
+    }
+
+    .ms-word-wrap {
+      position: relative;
+      display: inline-block;
+      line-height: 0.9;
+    }
+
+    .ms-headline {
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 700;
+      font-size: clamp(2.65rem, 11.4vw, 10.6rem);
+      line-height: 0.9;
+      letter-spacing: -0.02em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    .ms-light .ms-headline {
+      color: #0D0D0D;
+    }
+
+    .ms-night .ms-headline {
+      color: #F5DFB8;
+      text-shadow:
+        6px 0 28px rgba(255, 168, 68, 0.28),
+        0 0 18px rgba(255, 198, 110, 0.14);
+    }
+
+    /* Architectural Drafting Guide Lines (Phase 1 Light Mode) */
+    .ms-guides {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      transition: opacity 0.22s linear;
+      z-index: 2;
+    }
+
+    .ms-guide-h {
+      position: absolute;
+      left: -50vw;
+      right: -50vw;
+      height: 1px;
+      background: rgba(26, 26, 26, 0.28);
+    }
+
+    .ms-guide-h.top { top: 0; }
+    .ms-guide-h.bottom { bottom: 0; }
+
+    /* Drafting square aligned to bottom-left corner of "T" */
+    .ms-draft-box {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      right: 100%;
+      aspect-ratio: 1 / 1;
+      border-left: 1px solid rgba(26, 26, 26, 0.28);
+      border-right: 1px solid rgba(26, 26, 26, 0.28);
+    }
+
+    /* Vertical ascending drafting lines extending toward top-left metadata */
+    .ms-draft-box::before,
+    .ms-draft-box::after {
+      content: "";
+      position: absolute;
+      bottom: 100%;
+      height: 46vh;
+      width: 1px;
+      background: rgba(26, 26, 26, 0.26);
+    }
+    .ms-draft-box::before { left: -1px; }
+    .ms-draft-box::after { right: -1px; }
+
+    .ms-draft-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    /* Subtle red corner anchor squares */
+    .ms-anchor {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      background: #E61E25;
+      transform: translate(-50%, -50%);
+    }
+    .ms-anchor.tl { top: 0; left: 0; }
+    .ms-anchor.tr { top: 0; left: 100%; }
+    .ms-anchor.bl { top: 100%; left: 0; }
+    .ms-anchor.br { top: 100%; left: 100%; }
+
+    /* Contact Reveal below THANK YOU in Phase 4 */
+    .ms-contact-reveal {
+      position: relative;
+      z-index: 6;
+      margin-top: clamp(1.1rem, 3.2vh, 2.3rem);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.42rem;
+      width: 100%;
+      max-width: min(90vw, 1120px);
+      opacity: 0;
+      transform: translate3d(0, 18px, 0);
+      pointer-events: none;
+      will-change: opacity, transform;
+    }
+
+    .ms-night.is-interactive .ms-contact-reveal {
+      pointer-events: auto;
+    }
+
+    .ms-contact-email {
+      display: inline-block;
+      align-self: flex-start;
+      width: fit-content;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: clamp(1.05rem, 2.4vw, 2.05rem);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: #F5DFB8;
+      text-decoration: none;
+      border-bottom: 1px solid rgba(245, 223, 184, 0.32);
+      padding-bottom: 0.1rem;
+      transition: color 0.25s ease, text-shadow 0.25s ease, border-color 0.25s ease;
+    }
+
+    .ms-contact-email:hover {
+      color: #FFF4DC;
+      border-color: rgba(255, 179, 71, 0.9);
+      text-shadow:
+        0 0 14px rgba(255, 152, 54, 0.72),
+        0 0 32px rgba(230, 62, 32, 0.45);
+    }
+
+    .ms-contact-handle {
+      display: inline-block;
+      align-self: flex-start;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: clamp(0.84rem, 1.25vw, 1.08rem);
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      color: rgba(217, 199, 167, 0.72);
+      text-decoration: none;
+      transition: color 0.25s ease, text-shadow 0.25s ease;
+    }
+
+    .ms-contact-handle:hover {
+      color: #FFB347;
+      text-shadow: 0 0 14px rgba(255, 130, 38, 0.55);
+    }
+
+    /* Fullscreen 2D FX Canvas (strike mark + sparks + mosaic fire wipe) */
+    #msFxCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    /* Stylized Wooden Matchstick + Motion Blur Ghost Trails + Flickering Flame */
+    .ms-match-wrap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 0;
+      height: 0;
+      pointer-events: none;
+      z-index: 5;
+      will-change: transform;
+    }
+
+    .ms-match-pivot {
+      position: absolute;
+      top: 0;
+      left: 0;
+      transform-origin: 0 0;
+      will-change: transform;
+    }
+
+    .ms-match-ghost {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 68px;
+      height: 290px;
+      margin-left: -26px;
+      margin-top: -22px;
+      opacity: 0;
+      pointer-events: none;
+      will-change: transform, opacity;
+    }
+
+    .ms-match-svg {
+      position: relative;
+      display: block;
+      width: 68px;
+      height: 290px;
+      margin-left: -26px;
+      margin-top: -22px;
+      overflow: visible;
+      filter: drop-shadow(10px 8px 8px rgba(32, 24, 16, 0.22));
+      transition: filter 0.35s ease;
+    }
+
+    .ms-sticky.is-night-match .ms-match-svg {
+      filter: drop-shadow(0 0 14px rgba(255, 128, 36, 0.35));
+    }
+
+    body.in-match-night .music-toggle {
+      background: rgba(14, 10, 6, 0.72);
+      border-color: rgba(217, 199, 167, 0.32);
+      color: #F5DFB8;
+    }
+
+    /* Realistic Teardrop Flickering Flame anchored right over match head */
+    .ms-flame {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 118px;
+      height: 270px;
+      margin-left: -59px;
+      margin-top: -242px;
+      opacity: 0;
+      transform-origin: 50% 88%;
+      transform: scale(0.2);
+      pointer-events: none;
+      will-change: transform, opacity;
+      z-index: 6;
+    }
+
+    .ms-flame-aura {
+      position: absolute;
+      left: 50%;
+      bottom: 8px;
+      width: 170px;
+      height: 280px;
+      transform: translateX(-50%);
+      border-radius: 50%;
+      background: radial-gradient(ellipse at 50% 62%,
+        rgba(255, 224, 138, 0.52) 0%,
+        rgba(255, 120, 32, 0.28) 38%,
+        rgba(230, 38, 22, 0.08) 65%,
+        transparent 78%);
+      pointer-events: none;
+    }
+
+    .ms-flame-outer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      transform-origin: 50% 90%;
+      animation: msFlameFlicker 1.15s ease-in-out infinite alternate;
+    }
+
+    .ms-flame-inner {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      transform-origin: 50% 92%;
+      animation: msFlameInner 0.72s ease-in-out infinite alternate;
+    }
+
+    @keyframes msFlameFlicker {
+      0%   { transform: scale(0.96, 0.98) skewX(-1.4deg) rotate(-1deg); }
+      35%  { transform: scale(1.03, 1.04) skewX(1.6deg) rotate(1.2deg); }
+      68%  { transform: scale(0.98, 1.01) skewX(-0.8deg) rotate(-0.6deg); }
+      100% { transform: scale(1.04, 1.06) skewX(1.2deg) rotate(0.9deg); }
+    }
+
+    @keyframes msFlameInner {
+      0%   { transform: scale(0.95, 0.97) translateX(-1px); opacity: 0.92; }
+      50%  { transform: scale(1.04, 1.05) translateX(1px); opacity: 1; }
+      100% { transform: scale(0.98, 1.02) translateX(-0.5px); opacity: 0.95; }
+    }
+
+    /* Minimal UI Controls (Sound Toggle + Scroll Cue + Progress Line) */
+    .ms-sound-btn {
+      position: absolute;
+      top: clamp(1.25rem, 4vh, 2.1rem);
+      right: clamp(1.2rem, 4vw, 2.4rem);
+      z-index: 8;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.48rem 0.92rem;
+      border-radius: 999px;
+      border: 1px solid rgba(26, 26, 26, 0.2);
+      background: rgba(244, 242, 234, 0.72);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: #1A1A1A;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+    }
+
+    .ms-sound-btn:hover {
+      background: #1A1A1A;
+      color: #F4F2EA;
+    }
+
+    .ms-sticky.is-night-match .ms-sound-btn {
+      background: rgba(14, 10, 6, 0.62);
+      border-color: rgba(217, 199, 167, 0.3);
+      color: #D9C7A7;
+    }
+
+    .ms-sticky.is-night-match .ms-sound-btn:hover {
+      background: #F5DFB8;
+      color: #0E0A06;
+    }
+
+    .ms-sound-btn.is-on {
+      border-color: #E61E25;
+    }
+
+    .ms-sound-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(26, 26, 26, 0.32);
+      transition: background 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .ms-sticky.is-night-match .ms-sound-dot {
+      background: rgba(217, 199, 167, 0.4);
+    }
+
+    .ms-sound-btn.is-on .ms-sound-dot {
+      background: #FF5A1F;
+      box-shadow: 0 0 8px rgba(255, 90, 31, 0.9);
+    }
+
+    .ms-scroll-hint {
+      position: absolute;
+      bottom: clamp(1.3rem, 3.6vh, 2.2rem);
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 6;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(26, 26, 26, 0.62);
+      white-space: nowrap;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .ms-progress {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      height: 2px;
+      width: 100%;
+      transform-origin: 0 50%;
+      transform: scaleX(0);
+      background: linear-gradient(90deg, #E61E25, #FF5A1F 55%, #FFB347 100%);
+      z-index: 9;
+      pointer-events: none;
+    }
+
+    /* Seamless Night Mode transition directly into footer */
+    #portfolioWorld footer {
+      background: #0E0A06;
+      color: rgba(217, 199, 167, 0.7);
+      border-top: 1px solid rgba(245, 223, 184, 0.1);
+      position: relative;
+      z-index: 3;
+    }
+
+    #portfolioWorld footer a {
+      color: #F5DFB8;
+    }
+
+    @media (max-width: 720px) {
+      .ms-layer {
+        padding: 0 5vw clamp(12vh, 18vh, 22vh);
+      }
+      .ms-headline {
+        font-size: clamp(2.25rem, 11.8vw, 4.6rem);
+      }
+      .ms-match-svg,
+      .ms-match-ghost {
+        width: 46px;
+        height: 196px;
+        margin-left: -18px;
+        margin-top: -10px;
+      }
+      .ms-flame {
+        width: 82px;
+        height: 186px;
+        margin-left: -41px;
+        margin-top: -168px;
+      }
+      .ms-contact-reveal {
+        align-items: center;
+        text-align: center;
+      }
+      .ms-meta {
+        top: 1.5rem;
+        left: 1.15rem;
+        font-size: 0.62rem;
+      }
+    }
 </style>
 </head>
 <body class="view-hero">
@@ -2604,6 +3130,187 @@
           <a href="https://instagram.com/yogendra.meenasinger" target="_blank" rel="noopener" class="btn btn-secondary" style="color:#f6f3ee;border-color:rgba(255,255,255,0.25);">Instagram (@yogendra.meenasinger)</a>
         </div>
       </div>
+    </div>
+  </section>
+
+  <!-- Matchstick Strike -> Mosaic Fire Burst -> Night Mode Reveal (before footer) -->
+  <section class="matchstick-section" id="matchstickOutro" aria-label="Thank you — interactive matchstick finale">
+    <div class="ms-sticky" id="msSticky">
+
+      <!-- LAYER A: Light Mode Base (#F4F2EA) -->
+      <div class="ms-layer ms-light" id="msLightLayer">
+        <pre class="ms-meta" aria-hidden="true">SPECIMEN: MATCHSTICK
+TYPE: SAFETY
+BODY: WOOD
+HEAD: RED
+STATE: UNLIT
+STRIKES: NONE</pre>
+
+        <div class="ms-stage-inner">
+          <div class="ms-word-wrap" id="msLightWord">
+            <!-- Architectural drafting guide lines aligned precisely to THANK YOU edges -->
+            <div class="ms-guides" id="msGuides" aria-hidden="true">
+              <div class="ms-guide-h top"></div>
+              <div class="ms-guide-h bottom"></div>
+              <div class="ms-draft-box">
+                <svg class="ms-draft-svg" viewBox="0 0 100 100" preserveAspectRatio="none">
+                  <line x1="0" y1="0" x2="100" y2="100" stroke="rgba(26,26,26,0.2)" stroke-width="1" stroke-dasharray="3 3" vector-effect="non-scaling-stroke" />
+                  <line x1="100" y1="0" x2="0" y2="100" stroke="rgba(26,26,26,0.2)" stroke-width="1" stroke-dasharray="3 3" vector-effect="non-scaling-stroke" />
+                  <circle cx="50" cy="50" r="49" fill="none" stroke="rgba(26,26,26,0.22)" stroke-width="1" stroke-dasharray="3 3" vector-effect="non-scaling-stroke" />
+                </svg>
+                <span class="ms-anchor tl"></span>
+                <span class="ms-anchor tr"></span>
+                <span class="ms-anchor bl"></span>
+                <span class="ms-anchor br"></span>
+              </div>
+            </div>
+            <h2 class="ms-headline">THANK YOU</h2>
+          </div>
+
+          <!-- Invisible spacer keeping THANK YOU aligned identically to Night Layer -->
+          <div class="ms-contact-reveal" aria-hidden="true" style="visibility:hidden;">
+            <span class="ms-contact-email">yogendrameena2000@icloud.com</span>
+            <span class="ms-contact-handle">@yogendrameena</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- LAYER B: Night Mode Reveal (#0E0A06, clipped dynamically to match Mosaic Fire inner edge!) -->
+      <div class="ms-layer ms-night" id="msNightLayer">
+        <div class="ms-night-glow" id="msNightGlow" aria-hidden="true"></div>
+
+        <pre class="ms-meta" aria-label="Matchstick lit state metadata">SPECIMEN: MATCHSTICK
+TYPE: SAFETY
+BODY: WOOD
+HEAD: RED
+STATE: LIT
+STRIKES: ONE</pre>
+
+        <div class="ms-stage-inner">
+          <div class="ms-word-wrap" id="msNightWord">
+            <h2 class="ms-headline">THANK YOU</h2>
+          </div>
+
+          <div class="ms-contact-reveal" id="msContactReveal">
+            <a class="ms-contact-email" href="mailto:yogendrameena2000@icloud.com">yogendrameena2000@icloud.com</a>
+            <a class="ms-contact-handle" href="https://instagram.com/yogendra.meenasinger" target="_blank" rel="noopener">@yogendrameena</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- LAYER C: 60fps 2D Canvas (charred strike mark, flying embers, chunky pixel/mosaic fire wipe) -->
+      <canvas id="msFxCanvas" aria-hidden="true"></canvas>
+
+      <!-- LAYER D: Stylized Inline-SVG Wooden Matchstick + Motion-Blur Ghost Trails + Flickering Flame -->
+      <div class="ms-match-wrap" id="msMatchWrap" aria-hidden="true">
+        <div class="ms-match-pivot" id="msMatchPivot">
+          <!-- Lightweight motion-blur trailing ghosts (active only during fast strike scrub) -->
+          <svg class="ms-match-ghost" id="msGhost1" viewBox="0 0 68 290" fill="none">
+            <rect x="20" y="34" width="18" height="256" rx="3" fill="#D4AC7D" />
+            <ellipse cx="26" cy="24" rx="14" ry="20" fill="#D91E24" />
+          </svg>
+          <svg class="ms-match-ghost" id="msGhost2" viewBox="0 0 68 290" fill="none">
+            <rect x="20" y="34" width="18" height="256" rx="3" fill="#E3C399" />
+            <ellipse cx="26" cy="24" rx="15" ry="21" fill="#E63925" />
+          </svg>
+
+          <!-- Main Wooden Safety Matchstick -->
+          <svg class="ms-match-svg" viewBox="0 0 68 290" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="msWoodGrad" x1="16" y1="0" x2="40" y2="0" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#F2DFC2" />
+                <stop offset="28%" stop-color="#E4C498" />
+                <stop offset="68%" stop-color="#CFA574" />
+                <stop offset="100%" stop-color="#A87E52" />
+              </linearGradient>
+              <linearGradient id="msWoodBurn" x1="0" y1="30" x2="0" y2="74" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#1E100A" stop-opacity="0.92" />
+                <stop offset="55%" stop-color="#4A2414" stop-opacity="0.52" />
+                <stop offset="100%" stop-color="#4A2414" stop-opacity="0" />
+              </linearGradient>
+              <radialGradient id="msHeadGrad" cx="38%" cy="32%" r="68%">
+                <stop offset="0%" stop-color="#FF3B36" />
+                <stop offset="45%" stop-color="#D9161D" />
+                <stop offset="82%" stop-color="#9B0B11" />
+                <stop offset="100%" stop-color="#62060A" />
+              </radialGradient>
+              <radialGradient id="msCharHeadGrad" cx="44%" cy="30%" r="70%">
+                <stop offset="0%" stop-color="#FF8C3B" />
+                <stop offset="32%" stop-color="#7A2A14" />
+                <stop offset="68%" stop-color="#2B140C" />
+                <stop offset="100%" stop-color="#140905" />
+              </radialGradient>
+            </defs>
+
+            <!-- Pine wood square-cut shaft -->
+            <path d="M18 36 L36 36 L44 290 L24 290 Z" fill="url(#msWoodGrad)" />
+            <!-- Side bevel shadow for tactile 3D thickness -->
+            <path d="M31 36 L36 36 L44 290 L38 290 Z" fill="rgba(78, 50, 26, 0.24)" />
+            <!-- Highlight ridge -->
+            <path d="M21 38 L24 38 L30 290 L26 290 Z" fill="rgba(255, 248, 232, 0.42)" />
+            <!-- Subtle wood grain lines -->
+            <path d="M26 52 L32 276 M29 66 L36 284 M22 92 L28 282" stroke="rgba(120, 82, 46, 0.22)" stroke-width="0.9" />
+            <!-- Scorch collar near head (fades in once lit) -->
+            <path id="msWoodScorch" d="M18 36 L36 36 L38 78 L19 78 Z" fill="url(#msWoodBurn)" opacity="0" />
+
+            <!-- Textured Red Safety Match Head -->
+            <path d="M24 3 C34 2 41 11 40 24 C39 34 36 42 32 45 C27 48 21 46 16 40 C12 34 11 22 13 13 C15 6 19 3.5 24 3 Z" fill="url(#msHeadGrad)" />
+            <!-- Subtle porous matte texture on phosphorus tip -->
+            <circle cx="21" cy="14" r="1.4" fill="rgba(90,6,8,0.45)" />
+            <circle cx="30" cy="19" r="1.2" fill="rgba(255,140,120,0.32)" />
+            <circle cx="25" cy="27" r="1.6" fill="rgba(78,4,6,0.42)" />
+            <circle cx="18" cy="29" r="1.1" fill="rgba(255,120,100,0.28)" />
+            <circle cx="33" cy="28" r="1.5" fill="rgba(78,4,6,0.38)" />
+            <circle cx="28" cy="36" r="1.3" fill="rgba(78,4,6,0.42)" />
+
+            <!-- Charred ember head overlay (smoothly blends in during Phase 3 -> 4) -->
+            <g id="msHeadChar" opacity="0">
+              <path d="M24 3 C34 2 41 11 40 24 C39 34 36 42 32 45 C27 48 21 46 16 40 C12 34 11 22 13 13 C15 6 19 3.5 24 3 Z" fill="url(#msCharHeadGrad)" />
+              <circle cx="23" cy="16" r="2.2" fill="rgba(255, 194, 98, 0.55)" />
+              <circle cx="30" cy="24" r="1.9" fill="rgba(255, 118, 42, 0.5)" />
+              <circle cx="20" cy="28" r="1.8" fill="rgba(18, 8, 5, 0.72)" />
+              <circle cx="27" cy="35" r="2.0" fill="rgba(22, 10, 6, 0.78)" />
+            </g>
+          </svg>
+        </div>
+
+        <!-- Realistic Flickering Matchstick Flame (stays upright above the tip!) -->
+        <div class="ms-flame" id="msFlame">
+          <div class="ms-flame-aura"></div>
+          <svg class="ms-flame-outer" viewBox="0 0 118 270" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="msOuterFlame" x1="59" y1="26" x2="59" y2="252" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#FFE7A6" stop-opacity="0.1" />
+                <stop offset="22%" stop-color="#FFB347" stop-opacity="0.92" />
+                <stop offset="68%" stop-color="#FF6B1A" stop-opacity="0.96" />
+                <stop offset="92%" stop-color="#3F6EFF" stop-opacity="0.72" />
+                <stop offset="100%" stop-color="#2952E6" stop-opacity="0" />
+              </linearGradient>
+              <linearGradient id="msCoreFlame" x1="59" y1="84" x2="59" y2="236" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#FFFDE8" />
+                <stop offset="56%" stop-color="#FFF6C4" />
+                <stop offset="86%" stop-color="#FFD27D" />
+                <stop offset="100%" stop-color="#5F88FF" stop-opacity="0.5" />
+              </linearGradient>
+            </defs>
+            <!-- Outer teardrop body -->
+            <path d="M59 18 C63 72 95 142 92 198 C90 232 76 250 59 252 C42 250 28 232 26 198 C23 142 55 72 59 18 Z" fill="url(#msOuterFlame)" />
+            <!-- Soft incandescent white-cream inner flame -->
+            <path class="ms-flame-inner" d="M59 78 C62 118 79 162 77 198 C76 221 68 234 59 235 C50 234 42 221 41 198 C39 162 56 118 59 78 Z" fill="url(#msCoreFlame)" />
+            <!-- Iconic crisp blue oxygen collar hugging the charred head -->
+            <ellipse cx="59" cy="236" rx="22" ry="11" fill="rgba(68, 114, 255, 0.55)" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- Optional Muted-by-Default Matchstick Strike & Crackle SFX Toggle -->
+      <button class="ms-sound-btn" id="msSoundBtn" type="button" aria-pressed="false" title="Toggle matchstick strike &amp; fire crackle SFX">
+        <span class="ms-sound-dot" aria-hidden="true"></span>
+        <span id="msSoundLabel">Match SFX: Off</span>
+      </button>
+
+      <div class="ms-scroll-hint" id="msScrollHint">Scroll to strike ↓</div>
+      <div class="ms-progress" id="msProgress"></div>
     </div>
   </section>
 
@@ -4131,6 +4838,571 @@
         cursor.classList.remove('active');
       }
     });
+    // ============================================
+    // MATCHSTICK STRIKE -> MOSAIC FIRE BURST -> NIGHT MODE REVEAL
+    // Strictly synced to scroll progress (0..1) over 280vh, 60fps Canvas + GPU transforms
+    // ============================================
+    (function initMatchstickOutro() {
+      const section = document.getElementById('matchstickOutro');
+      const sticky = document.getElementById('msSticky');
+      const nightLayer = document.getElementById('msNightLayer');
+      const lightWord = document.getElementById('msLightWord');
+      const guides = document.getElementById('msGuides');
+      const canvas = document.getElementById('msFxCanvas');
+      const matchWrap = document.getElementById('msMatchWrap');
+      const matchPivot = document.getElementById('msMatchPivot');
+      const ghost1 = document.getElementById('msGhost1');
+      const ghost2 = document.getElementById('msGhost2');
+      const headChar = document.getElementById('msHeadChar');
+      const woodScorch = document.getElementById('msWoodScorch');
+      const flame = document.getElementById('msFlame');
+      const contactReveal = document.getElementById('msContactReveal');
+      const scrollHint = document.getElementById('msScrollHint');
+      const progressBar = document.getElementById('msProgress');
+      const soundBtn = document.getElementById('msSoundBtn');
+      const soundLabel = document.getElementById('msSoundLabel');
+
+      if (!section || !sticky || !canvas || !lightWord) return;
+      const ctx = canvas.getContext('2d');
+      const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // Deterministic hash so mosaic burst & charred strike fibers scrub identically forward & backward
+      function hash2(x, y) {
+        const n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453123;
+        return n - Math.floor(n);
+      }
+
+      const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+      const lerp = (a, b, t) => a + (b - a) * t;
+      const smooth = t => t * t * (3 - 2 * t);
+
+      // Pre-built organic multi-strand dry-brush fibers for the charred horizontal strike mark
+      const STRIKE_STRANDS = Array.from({ length: 28 }, (_, i) => ({
+        yOff: (hash2(i, 3.1) - 0.5) * 2, // normalized -1..1
+        thick: 0.9 + hash2(i, 7.7) * 2.4,
+        gapFreq: 0.015 + hash2(i, 11.3) * 0.04,
+        phase: hash2(i, 17.9) * Math.PI * 2,
+        tone: hash2(i, 23.5)
+      }));
+
+      // Cached geometry (refreshed only on resize / fonts ready — zero per-frame layout reflow!)
+      let vw = 0;
+      let vh = 0;
+      let wordBox = { left: 100, right: 900, top: 300, bottom: 440, width: 800, height: 140 };
+      let cellSize = 30;
+      let cols = 0;
+      let rows = 0;
+      let maxDist = 1;
+      let strikeStartX = 0;
+      let strikeEndX = 0;
+      let strikeY = 0;
+      let restStartX = 0;
+      let restStartY = 0;
+      let restEndX = 0;
+      let restEndY = 0;
+
+      // Dynamic particle pool (sparks flying off during strike + soft embers rising from lit flame)
+      const sparks = [];
+      let targetP = 0;
+      let curP = 0;
+      let prevP = 0;
+      let lastSectionVisible = false;
+      let prevStrikeCrossed = false;
+      let prevFlareCrossed = false;
+
+      // Optional Muted-by-Default Matchstick Web Audio Synthesizer
+      let msAudioOn = false;
+      let msCtx = null;
+      let msCrackleNode = null;
+      let msCrackleGain = null;
+
+      function ensureMsAudio() {
+        if (!msCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return false;
+          msCtx = new Ctx();
+        }
+        if (msCtx.state === 'suspended') msCtx.resume().catch(() => {});
+        return true;
+      }
+
+      function playStrikeRasp() {
+        if (!msAudioOn || !ensureMsAudio()) return;
+        const now = msCtx.currentTime;
+        const dur = 0.28;
+        const buf = msCtx.createBuffer(1, Math.floor(msCtx.sampleRate * dur), msCtx.sampleRate);
+        const d = buf.getChannelData(0);
+        for (let i = 0; i < d.length; i++) {
+          const env = Math.sin((i / d.length) * Math.PI);
+          d[i] = (Math.random() * 2 - 1) * env * (0.6 + 0.4 * Math.sin(i * 0.14));
+        }
+        const src = msCtx.createBufferSource();
+        src.buffer = buf;
+
+        const bp = msCtx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.setValueAtTime(1600, now);
+        bp.frequency.exponentialRampToValueAtTime(4200, now + dur);
+        bp.Q.value = 1.6;
+
+        const g = msCtx.createGain();
+        g.gain.setValueAtTime(0.001, now);
+        g.gain.exponentialRampToValueAtTime(0.22, now + 0.04);
+        g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+        src.connect(bp);
+        bp.connect(g);
+        g.connect(msCtx.destination);
+        src.start(now);
+      }
+
+      function playFlareWhoosh() {
+        if (!msAudioOn || !ensureMsAudio()) return;
+        const now = msCtx.currentTime;
+        const dur = 0.65;
+        const buf = msCtx.createBuffer(1, Math.floor(msCtx.sampleRate * dur), msCtx.sampleRate);
+        const d = buf.getChannelData(0);
+        for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+        const src = msCtx.createBufferSource();
+        src.buffer = buf;
+
+        const lp = msCtx.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.setValueAtTime(280, now);
+        lp.frequency.exponentialRampToValueAtTime(1850, now + 0.16);
+        lp.frequency.exponentialRampToValueAtTime(360, now + dur);
+
+        const g = msCtx.createGain();
+        g.gain.setValueAtTime(0.001, now);
+        g.gain.exponentialRampToValueAtTime(0.24, now + 0.1);
+        g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+        src.connect(lp);
+        lp.connect(g);
+        g.connect(msCtx.destination);
+        src.start(now);
+      }
+
+      function setCrackleLevel(level) {
+        if (!msCtx) return;
+        if (level <= 0.001) {
+          if (msCrackleGain) msCrackleGain.gain.setTargetAtTime(0.0001, msCtx.currentTime, 0.25);
+          return;
+        }
+        if (!msCrackleNode) {
+          const sr = msCtx.sampleRate;
+          const len = sr * 3;
+          const buf = msCtx.createBuffer(1, len, sr);
+          const d = buf.getChannelData(0);
+          for (let i = 0; i < len; i++) {
+            let v = (Math.random() * 2 - 1) * 0.028;
+            if (Math.random() < 0.0014) v += (Math.random() * 2 - 1) * (0.28 + Math.random() * 0.35);
+            d[i] = v;
+          }
+          msCrackleNode = msCtx.createBufferSource();
+          msCrackleNode.buffer = buf;
+          msCrackleNode.loop = true;
+
+          const hp = msCtx.createBiquadFilter();
+          hp.type = 'bandpass';
+          hp.frequency.value = 1400;
+          hp.Q.value = 0.65;
+
+          msCrackleGain = msCtx.createGain();
+          msCrackleGain.gain.value = 0.0001;
+
+          msCrackleNode.connect(hp);
+          hp.connect(msCrackleGain);
+          msCrackleGain.connect(msCtx.destination);
+          msCrackleNode.start();
+        }
+        msCrackleGain.gain.setTargetAtTime(level, msCtx.currentTime, 0.3);
+      }
+
+      if (soundBtn) {
+        soundBtn.addEventListener('click', () => {
+          msAudioOn = !msAudioOn;
+          soundBtn.classList.toggle('is-on', msAudioOn);
+          soundBtn.setAttribute('aria-pressed', String(msAudioOn));
+          if (soundLabel) soundLabel.textContent = msAudioOn ? 'Match SFX: On' : 'Match SFX: Off';
+          if (msAudioOn) {
+            ensureMsAudio();
+            if (curP >= 0.56) playFlareWhoosh();
+          } else {
+            setCrackleLevel(0);
+          }
+        });
+      }
+
+      function measure() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        vw = sticky.clientWidth || window.innerWidth;
+        vh = sticky.clientHeight || window.innerHeight;
+        if (vw < 10 || vh < 10) return;
+
+        canvas.width = Math.max(1, Math.round(vw * dpr));
+        canvas.height = Math.max(1, Math.round(vh * dpr));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const sRect = sticky.getBoundingClientRect();
+        const wRect = lightWord.getBoundingClientRect();
+        wordBox = {
+          left: wRect.left - sRect.left,
+          right: wRect.right - sRect.left,
+          top: wRect.top - sRect.top,
+          bottom: wRect.bottom - sRect.top,
+          width: wRect.width,
+          height: wRect.height
+        };
+
+        cellSize = vw < 720 ? 22 : 32;
+        cols = Math.ceil(vw / cellSize) + 1;
+        rows = Math.ceil(vh / cellSize) + 1;
+
+        strikeStartX = Math.max(12, wordBox.left - Math.min(64, wordBox.height * 0.42));
+        strikeEndX = Math.min(vw - (vw < 720 ? 48 : 96), wordBox.right + Math.min(72, vw * 0.048));
+        strikeY = wordBox.top + wordBox.height * 0.53;
+
+        // Resting unlit tip sits neatly inside bottom-left corner of drafting box
+        restStartX = Math.max(24, wordBox.left - wordBox.height * 0.34);
+        restStartY = wordBox.bottom - wordBox.height * 0.24;
+
+        // Lit resting flame tip sits cleanly right of THANK YOU
+        restEndX = strikeEndX + (vw < 720 ? 6 : 24);
+        restEndY = strikeY + (vw < 720 ? 8 : 16);
+
+        maxDist = Math.hypot(restEndX, Math.max(restEndY, vh - restEndY)) + cellSize * 5.5;
+      }
+
+      function computeProgress() {
+        const rect = section.getBoundingClientRect();
+        const scrollable = Math.max(1, section.offsetHeight - vh);
+        return clamp(-rect.top / scrollable, 0, 1);
+      }
+
+      function spawnSparks(x, y, count, mode) {
+        for (let i = 0; i < count; i++) {
+          if (sparks.length > 140) sparks.shift();
+          if (mode === 'strike') {
+            const ang = Math.PI + (Math.random() - 0.5) * 1.9;
+            const spd = 2.2 + Math.random() * 6.8;
+            sparks.push({
+              x: x + (Math.random() - 0.5) * 10,
+              y: y + (Math.random() - 0.5) * 12,
+              vx: Math.cos(ang) * spd - 1.5,
+              vy: Math.sin(ang) * spd - 0.8 + (Math.random() - 0.4) * 3.0,
+              life: 1,
+              decay: 0.022 + Math.random() * 0.032,
+              len: 4 + Math.random() * 9,
+              color: Math.random() > 0.45 ? '#FFB347' : (Math.random() > 0.35 ? '#FF5A1F' : '#E61E25')
+            });
+          } else {
+            // Soft rising ember above lit match flame
+            sparks.push({
+              x: x + (Math.random() - 0.5) * 28,
+              y: y - 40 - Math.random() * 70,
+              vx: (Math.random() - 0.5) * 0.9,
+              vy: -0.9 - Math.random() * 1.8,
+              life: 1,
+              decay: 0.011 + Math.random() * 0.014,
+              len: 2 + Math.random() * 3.5,
+              color: Math.random() > 0.4 ? '#FFD27D' : '#FF7733'
+            });
+          }
+        }
+      }
+
+      function drawStrikeMark(tipX, p) {
+        if (tipX <= strikeStartX + 2) return;
+        const span = Math.max(1, tipX - strikeStartX);
+        const halfH = Math.max(6.5, wordBox.height * 0.088);
+        const isLit = p >= 0.55;
+        const warmAmt = smooth(clamp((p - 0.52) / 0.25, 0, 1));
+
+        ctx.save();
+        ctx.lineCap = 'round';
+        for (let i = 0; i < STRIKE_STRANDS.length; i++) {
+          const st = STRIKE_STRANDS[i];
+          const yBase = strikeY + st.yOff * halfH;
+          // Dark charred brown/black dry-brush fibers slicing across THANK YOU
+          let stroke;
+          if (st.tone > 0.72) {
+            stroke = `rgba(92, 42, 22, ${0.42 + warmAmt * 0.25})`;
+          } else if (st.tone > 0.34) {
+            stroke = `rgba(58, 31, 20, ${0.72 - warmAmt * 0.14})`;
+          } else {
+            stroke = `rgba(30, 16, 10, ${0.86 - warmAmt * 0.18})`;
+          }
+
+          ctx.strokeStyle = stroke;
+          ctx.lineWidth = st.thick;
+          ctx.beginPath();
+          const step = 16;
+          let drawing = false;
+          for (let dx = 0; dx <= span; dx += step) {
+            const x = strikeStartX + dx;
+            const n = Math.sin(dx * st.gapFreq + st.phase);
+            // Taper nicely on the left edge where match first contacts
+            const edgeFade = dx < 22 ? dx / 22 : 1;
+            const y = yBase + Math.sin(dx * 0.07 + st.phase) * 1.4;
+            if (n > -0.68 || i < 10) {
+              if (!drawing) {
+                ctx.moveTo(x, y);
+                drawing = true;
+              } else {
+                ctx.lineTo(x, y + (1 - edgeFade) * 0.6);
+              }
+            } else {
+              drawing = false;
+            }
+          }
+          ctx.stroke();
+        }
+
+        // Subtle glowing ember streak right behind the moving tip (Phase 2) or catching flame light (Phase 4)
+        const glowLen = isLit ? Math.min(span, Math.max(120, span * 0.55)) : Math.min(span, 96);
+        const grad = ctx.createLinearGradient(tipX - glowLen, strikeY, tipX + 6, strikeY);
+        grad.addColorStop(0, 'rgba(255, 90, 31, 0)');
+        grad.addColorStop(0.58, isLit ? 'rgba(255, 134, 48, 0.36)' : 'rgba(255, 90, 31, 0.52)');
+        grad.addColorStop(0.92, isLit ? 'rgba(255, 206, 118, 0.58)' : 'rgba(255, 179, 71, 0.85)');
+        grad.addColorStop(1, 'rgba(255, 240, 190, 0.0)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(tipX - glowLen, strikeY - halfH * 0.62, glowLen + 6, halfH * 1.24);
+        ctx.restore();
+      }
+
+      function drawMosaicBurst(mosaicP, originX, originY) {
+        if (mosaicP <= 0) {
+          nightLayer.style.clipPath = 'polygon(100% 0, 100% 0, 100% 100%, 100% 100%)';
+          return;
+        }
+        if (mosaicP >= 1) {
+          nightLayer.style.clipPath = 'none';
+          return;
+        }
+
+        const bandWidth = cellSize * 7.2;
+        const easeR = Math.pow(mosaicP, 0.92) * (maxDist + bandWidth + cellSize * 3);
+
+        // Track exact inner edge per row to construct a matching stepped CSS clip-path on #msNightLayer
+        const polyPts = [];
+        for (let r = 0; r < rows; r++) {
+          const cy = r * cellSize + cellSize * 0.5;
+          let innerEdgeX = vw + cellSize; // default unrevealed (right edge)
+
+          for (let c = 0; c < cols; c++) {
+            const cx = c * cellSize + cellSize * 0.5;
+            const n = (hash2(c, r) - 0.5) * cellSize * 4.6;
+            const rowBias = (hash2(r * 1.7, 9.2) - 0.5) * cellSize * 2.2;
+            const d = Math.hypot(cx - originX, (cy - originY) * 0.96) + n + rowBias;
+            const innerEdge = easeR - bandWidth;
+
+            if (d <= innerEdge) {
+              // Inside revealed Night Mode zone! Track furthest-left cell in this row
+              const cellLeft = c * cellSize;
+              if (cellLeft < innerEdgeX) innerEdgeX = cellLeft;
+
+              // Occasional bright amber/orange pixel embers flickering inside the wake edge
+              if (d > innerEdge - cellSize * 2.6 && hash2(c + 41, r + 17) > 0.72) {
+                ctx.fillStyle = hash2(c + 11, r + 3) > 0.42 ? '#FFB347' : '#FF5A1F';
+                ctx.fillRect(c * cellSize, r * cellSize, cellSize + 0.6, cellSize + 0.6);
+              }
+            } else if (d <= easeR) {
+              // Balanced chunky 3-band fire mosaic front: Amber -> Vivid Orange -> Bright Red
+              const f = (d - innerEdge) / bandWidth; // 0 (inner night edge) -> 1 (outer light edge)
+              if (f < 0.30) {
+                ctx.fillStyle = '#FFB347';
+              } else if (f < 0.64) {
+                ctx.fillStyle = '#FF5A1F';
+              } else if (f < 0.88) {
+                ctx.fillStyle = '#E61E25';
+              } else {
+                // Sparse jagged flying pixel blocks along very outer leading edge
+                if (hash2(c + 5, r + 29) > 0.46) {
+                  ctx.fillStyle = hash2(c + 19, r + 7) > 0.25 ? '#E61E25' : '#FF5A1F';
+                } else {
+                  continue;
+                }
+              }
+              ctx.fillRect(c * cellSize, r * cellSize, cellSize + 0.6, cellSize + 0.6);
+            }
+          }
+
+          const yTop = r * cellSize;
+          const yBot = (r + 1) * cellSize;
+          const clampedX = clamp(innerEdgeX, 0, vw);
+          polyPts.push(`${clampedX}px ${yTop}px`, `${clampedX}px ${yBot}px`);
+        }
+
+        // Add right border wrap so clip-path encloses everything to the right of the jagged fire wall
+        nightLayer.style.clipPath = `polygon(${vw}px 0px, ${polyPts.join(', ')}, ${vw}px ${vh}px)`;
+      }
+
+      function tick(now) {
+        if (document.body.classList.contains('view-hero')) {
+          document.body.classList.remove('in-match-night');
+          requestAnimationFrame(tick);
+          return;
+        }
+
+        const rect = section.getBoundingClientRect();
+        const isVisible = rect.bottom > -vh * 0.25 && rect.top < vh * 1.25;
+        if (isVisible && !lastSectionVisible) {
+          measure();
+        }
+        lastSectionVisible = isVisible;
+
+        if (!isVisible) {
+          document.body.classList.remove('in-match-night');
+          if (msAudioOn && msCrackleGain) setCrackleLevel(0);
+          requestAnimationFrame(tick);
+          return;
+        }
+
+        targetP = computeProgress();
+        const lerpRate = prefersReduced ? 1 : 0.14;
+        curP += (targetP - curP) * lerpRate;
+        if (Math.abs(targetP - curP) < 0.0006) curP = targetP;
+        const vel = (curP - prevP);
+        prevP = curP;
+
+        // SFX triggers (forward crossings when unmuted)
+        if (msAudioOn) {
+          if (curP >= 0.205 && !prevStrikeCrossed) playStrikeRasp();
+          if (curP >= 0.55 && !prevFlareCrossed) playFlareWhoosh();
+          setCrackleLevel(curP >= 0.58 ? clamp((curP - 0.56) * 0.16, 0.015, 0.08) : 0);
+        }
+        prevStrikeCrossed = curP >= 0.205;
+        prevFlareCrossed = curP >= 0.55;
+
+        // Update thin bottom progress indicator
+        if (progressBar) progressBar.style.transform = `scaleX(${curP.toFixed(4)})`;
+        if (scrollHint) scrollHint.style.opacity = curP < 0.12 ? '1' : '0';
+
+        // Phase timings
+        const strikeT = smooth(clamp((curP - 0.20) / 0.35, 0, 1));   // Phase 2: 20% -> 55%
+        const mosaicT = clamp((curP - 0.55) / 0.25, 0, 1);           // Phase 3: 55% -> 80%
+        const nightT = smooth(clamp((curP - 0.80) / 0.15, 0, 1));    // Phase 4: 80% -> 100%
+
+        // Drafting architectural guide lines fade smoothly as strike starts
+        if (guides) guides.style.opacity = String(clamp(1 - (curP - 0.17) / 0.09, 0, 1));
+
+        // Matchstick tip position & velocity-driven tilt
+        let tipX = restStartX;
+        let tipY = restStartY;
+        let angle = -28;
+
+        if (curP < 0.20) {
+          // Subtle anticipatory lean into the strike start
+          const prep = smooth(clamp(curP / 0.20, 0, 1));
+          tipX = lerp(restStartX, strikeStartX, prep * 0.45);
+          tipY = lerp(restStartY, strikeY, prep * 0.35);
+          angle = lerp(-28, -22, prep);
+        } else if (curP <= 0.55) {
+          tipX = lerp(strikeStartX, strikeEndX, strikeT);
+          tipY = strikeY;
+          const speedTilt = clamp(vel * 480, -14, 16);
+          angle = -22 + speedTilt * 0.65;
+          if (Math.abs(vel) > 0.0007) {
+            spawnSparks(tipX, tipY, Math.min(8, Math.ceil(Math.abs(vel) * 260)), 'strike');
+          }
+        } else {
+          const settle = smooth(clamp((curP - 0.55) / 0.18, 0, 1));
+          tipX = lerp(strikeEndX, restEndX, settle);
+          tipY = lerp(strikeY, restEndY, settle);
+          angle = lerp(-22, -26, settle);
+          if (Math.random() < 0.26) {
+            spawnSparks(tipX, tipY, 1, 'ember');
+          }
+        }
+
+        // Apply GPU transforms to matchstick
+        if (matchWrap) matchWrap.style.transform = `translate3d(${tipX.toFixed(1)}px, ${tipY.toFixed(1)}px, 0)`;
+        if (matchPivot) matchPivot.style.transform = `rotate(${angle.toFixed(2)}deg)`;
+
+        // Lightweight GPU motion-blur ghost trails during fast strike scrubbing
+        const blurPower = curP >= 0.19 && curP <= 0.56 ? clamp(Math.abs(vel) * 18, 0, 1) : 0;
+        if (ghost1 && ghost2) {
+          const dir = vel >= 0 ? -1 : 1;
+          ghost1.style.opacity = (blurPower * 0.34).toFixed(3);
+          ghost1.style.transform = `translate3d(${(dir * blurPower * 18).toFixed(1)}px, 0, 0)`;
+          ghost2.style.opacity = (blurPower * 0.18).toFixed(3);
+          ghost2.style.transform = `translate3d(${(dir * blurPower * 36).toFixed(1)}px, 0, 0)`;
+        }
+
+        // Ignition flame + charred match head overlay
+        const igniteT = smooth(clamp((curP - 0.535) / 0.065, 0, 1));
+        if (headChar) headChar.style.opacity = igniteT.toFixed(3);
+        if (woodScorch) woodScorch.style.opacity = (igniteT * 0.92).toFixed(3);
+        if (flame) {
+          const popScale = curP > 0.54 && curP < 0.68
+            ? lerp(0.25, 1.12, smooth(clamp((curP - 0.54) / 0.08, 0, 1)))
+            : lerp(1.12, 1.0, smooth(clamp((curP - 0.68) / 0.1, 0, 1)));
+          flame.style.opacity = igniteT.toFixed(3);
+          flame.style.transform = `scale(${Math.max(0.2, popScale).toFixed(3)})`;
+        }
+
+        // Dynamic radial room glow anchored right onto the flame center
+        if (nightLayer) {
+          nightLayer.style.setProperty('--flame-x', `${((tipX / Math.max(1, vw)) * 100).toFixed(2)}%`);
+          nightLayer.style.setProperty('--flame-y', `${(((tipY - 70) / Math.max(1, vh)) * 100).toFixed(2)}%`);
+          nightLayer.classList.toggle('is-lit', curP >= 0.56);
+          nightLayer.classList.toggle('is-interactive', curP >= 0.78);
+        }
+        sticky.classList.toggle('is-night-match', curP >= 0.68);
+        document.body.classList.toggle('in-match-night', curP >= 0.66);
+
+        // Contact details fade in cleanly below THANK YOU in Phase 4
+        if (contactReveal) {
+          contactReveal.style.opacity = nightT.toFixed(3);
+          contactReveal.style.transform = `translate3d(0, ${((1 - nightT) * 20).toFixed(1)}px, 0)`;
+        }
+
+        // Draw 2D Canvas FX: (1) Charred strike mark, (2) Mosaic fire burst + Night clip-path, (3) Sparks/embers
+        ctx.clearRect(0, 0, vw, vh);
+        if (curP >= 0.20) {
+          drawStrikeMark(curP <= 0.55 ? tipX : strikeEndX, curP);
+        }
+        drawMosaicBurst(mosaicT, tipX, tipY);
+
+        // Render active sparks & rising warm embers
+        for (let i = sparks.length - 1; i >= 0; i--) {
+          const sp = sparks[i];
+          sp.x += sp.vx;
+          sp.y += sp.vy;
+          sp.life -= sp.decay;
+          if (sp.life <= 0) {
+            sparks.splice(i, 1);
+            continue;
+          }
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, sp.life);
+          ctx.strokeStyle = sp.color;
+          ctx.fillStyle = sp.color;
+          if (sp.len > 4) {
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.moveTo(sp.x, sp.y);
+            ctx.lineTo(sp.x - sp.vx * 1.8, sp.y - sp.vy * 1.8);
+            ctx.stroke();
+          } else {
+            ctx.beginPath();
+            ctx.arc(sp.x, sp.y, sp.len * 0.55, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        requestAnimationFrame(tick);
+      }
+
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(measure);
+      }
+      window.addEventListener('resize', measure, { passive: true });
+      measure();
+      requestAnimationFrame(tick);
+    })();
   </script>
 </body>
 </html>
