@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="view-hero">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -1342,57 +1342,99 @@
       z-index: 3;
     }
 
-    /* Hide floating corner music pill while inside full-screen unseen hero (hero has its own left circular toggle) */
-    body.in-unseen-hero .music-toggle {
+    /* ============================================
+       TRUE FRONT-GATE SPA MODE:
+       On load (body.view-hero) -> ONLY Mars Underwater hero is visible (0 scroll, 0 peek!)
+       After clicking "View my work" -> Dive transition -> #portfolioWorld unlocks cleanly
+       ============================================ */
+    html.view-hero,
+    body.view-hero {
+      overflow: hidden !important;
+      height: 100vh;
+      height: 100svh;
+      overscroll-behavior: none;
+    }
+
+    body.view-hero #portfolioWorld {
+      display: none !important;
+    }
+
+    body.view-hero .music-toggle {
       opacity: 0;
-      transform: translateY(16px) scale(0.92);
+      transform: translateY(16px) scale(0.9);
       pointer-events: none;
     }
 
+    #portfolioWorld {
+      position: relative;
+      z-index: 1;
+      background: var(--bg);
+    }
+
+    body.view-portfolio section.unseen-hero {
+      display: none;
+    }
+
+    body.view-portfolio.is-resurfacing section.unseen-hero,
+    body.view-hero section.unseen-hero {
+      display: block;
+    }
+
     /* ============================================
-       UNSEEN-INSPIRED DREAMY INTERACTIVE HERO
+       MARS UNDERWATER 3D LIQUID-GLASS HERO
        ============================================ */
     section.unseen-hero {
-      position: relative;
-      width: 100%;
+      position: fixed;
+      inset: 0;
+      width: 100vw;
       height: 100vh;
       height: 100svh;
-      min-height: 620px;
       padding: 0;
       margin: 0;
       overflow: hidden;
-      background: #eaded7;
-      perspective: 1200px;
-      z-index: 20;
+      background: #1a2d33;
+      perspective: 1100px;
+      z-index: 50;
     }
 
     .unseen-scene {
       position: absolute;
       inset: 0;
       transform-style: preserve-3d;
-      transition: transform 1.15s cubic-bezier(0.7, 0, 0.2, 1),
-                  filter 1.05s cubic-bezier(0.7, 0, 0.2, 1),
+      transition: transform 1.25s cubic-bezier(0.7, 0, 0.2, 1),
+                  filter 1.1s cubic-bezier(0.7, 0, 0.2, 1),
                   opacity 1.05s ease;
       will-change: transform, filter;
     }
 
-    /* Deep Dive visual state on hero */
+    /* Plunging deep into the Martian ocean */
     section.unseen-hero.is-diving .unseen-scene {
-      transform: scale(1.26) translateY(-14vh);
-      filter: blur(8px) saturate(1.2);
-      opacity: 0.25;
+      transform: scale(1.38) translateY(-10vh);
+      filter: blur(12px) saturate(1.28) brightness(0.76);
+      opacity: 0.2;
     }
 
     section.unseen-hero.is-diving .unseen-center,
     section.unseen-hero.is-diving .unseen-topbar,
     section.unseen-hero.is-diving .unseen-bottombar {
       opacity: 0;
-      transform: translateY(-28px);
+      transform: translateY(-34px) scale(1.06);
+    }
+
+    /* Resurfacing softly back up to Mars Underwater hero */
+    section.unseen-hero.is-entering .unseen-scene {
+      animation: heroSurfaceIn 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes heroSurfaceIn {
+      0% { transform: scale(1.24) translateY(6vh); filter: blur(10px); opacity: 0.25; }
+      100% { transform: scale(1) translateY(0); filter: blur(0px); opacity: 1; }
     }
 
     .unseen-bg-wrap {
       position: absolute;
-      inset: -5%;
+      inset: -8%;
+      transform-style: preserve-3d;
       will-change: transform;
     }
 
@@ -1402,39 +1444,144 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
-      object-position: center 54%;
-      filter: contrast(1.02) saturate(1.05);
+      object-position: center 48%;
+      filter: contrast(1.04) saturate(1.08);
       user-select: none;
       -webkit-user-drag: none;
+      animation: marsDrift 18s ease-in-out infinite alternate;
     }
 
-    /* Subtle RGB/chromatic lens drift reactive to fast mouse moves */
+    @keyframes marsDrift {
+      0% { transform: scale(1.02) translate3d(-0.6%, 0.4%, 0); }
+      50% { transform: scale(1.05) translate3d(0.5%, -0.5%, 0); }
+      100% { transform: scale(1.03) translate3d(-0.2%, 0.7%, 0); }
+    }
+
+    /* Swaying underwater diagonal sunbeams (god-rays) */
+    .mars-godrays {
+      position: absolute;
+      inset: -20%;
+      pointer-events: none;
+      z-index: 1;
+      background:
+        conic-gradient(from 192deg at 50% -18%,
+          transparent 0deg,
+          rgba(255, 244, 224, 0.14) 8deg,
+          transparent 18deg,
+          rgba(164, 245, 238, 0.16) 27deg,
+          transparent 37deg,
+          rgba(255, 224, 198, 0.12) 48deg,
+          transparent 59deg);
+      mix-blend-mode: screen;
+      filter: blur(18px);
+      animation: raysSway 11s ease-in-out infinite alternate;
+      will-change: transform;
+    }
+
+    @keyframes raysSway {
+      0% { transform: rotate(-4deg) translateX(-2%); opacity: 0.72; }
+      100% { transform: rotate(4deg) translateX(2.5%); opacity: 0.96; }
+    }
+
+    /* Floating 3D Liquid-Glass Iridescent Orbs */
+    .liquid-orbs {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+      overflow: hidden;
+    }
+
+    .liquid-orb {
+      position: absolute;
+      border-radius: 54% 46% 52% 48% / 44% 58% 42% 56%;
+      background:
+        radial-gradient(circle at 28% 24%, rgba(255, 255, 255, 0.72) 0%, rgba(190, 248, 242, 0.24) 28%, rgba(255, 192, 168, 0.14) 58%, rgba(30, 92, 96, 0.08) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.42);
+      box-shadow:
+        inset -10px -14px 26px rgba(12, 62, 68, 0.26),
+        inset 10px 10px 22px rgba(255, 255, 255, 0.36),
+        0 18px 46px rgba(12, 48, 52, 0.22);
+      backdrop-filter: blur(6px) saturate(1.3);
+      -webkit-backdrop-filter: blur(6px) saturate(1.3);
+      will-change: transform, border-radius;
+      animation: liquidMorph 8.5s ease-in-out infinite alternate;
+    }
+
+    .liquid-orb::before {
+      content: "";
+      position: absolute;
+      top: 14%;
+      left: 18%;
+      width: 30%;
+      height: 18%;
+      border-radius: 50%;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0));
+      transform: rotate(-28deg);
+      filter: blur(1.5px);
+    }
+
+    .liquid-orb:nth-child(2n) {
+      animation-duration: 10.5s;
+      animation-delay: -3s;
+    }
+
+    .liquid-orb:nth-child(3n) {
+      animation-duration: 7.4s;
+      animation-delay: -1.7s;
+    }
+
+    @keyframes liquidMorph {
+      0% { border-radius: 56% 44% 52% 48% / 44% 56% 44% 56%; }
+      35% { border-radius: 46% 54% 44% 56% / 58% 42% 54% 46%; }
+      70% { border-radius: 60% 40% 56% 44% / 46% 52% 48% 54%; }
+      100% { border-radius: 48% 52% 46% 54% / 54% 46% 56% 44%; }
+    }
+
+    /* Prismatic RGB Chromatic Aberration Edge Frame (reacts to cursor speed!) */
+    .unseen-chroma-edges {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 4;
+      box-shadow:
+        inset 6px 0 28px rgba(84, 240, 230, var(--ab, 0.14)),
+        inset -6px 0 28px rgba(255, 138, 108, var(--ab, 0.14));
+      transition: box-shadow 0.25s ease;
+    }
+
+    /* Dynamic cursor iridescent spotlight */
     .unseen-chroma {
       position: absolute;
       inset: 0;
       pointer-events: none;
+      z-index: 3;
       opacity: 0;
       background:
-        radial-gradient(460px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 224, 240, 0.34), rgba(168, 226, 220, 0.16) 42%, transparent 72%);
+        radial-gradient(480px circle at var(--mx, 50%) var(--my, 50%),
+          rgba(196, 255, 248, 0.22),
+          rgba(255, 198, 174, 0.11) 38%,
+          transparent 70%);
       mix-blend-mode: screen;
-      transition: opacity 0.45s ease;
+      transition: opacity 0.4s ease;
     }
 
     section.unseen-hero:hover .unseen-chroma {
       opacity: 1;
     }
 
-    /* Edge soft optical vignette echoing analog 35mm lens */
+    /* Atmospheric underwater depth vignette */
     .unseen-vignette {
       position: absolute;
       inset: 0;
       pointer-events: none;
+      z-index: 3;
       background:
-        radial-gradient(ellipse at 50% 48%, rgba(255, 248, 242, 0.06) 0%, rgba(120, 88, 92, 0.14) 72%, rgba(72, 48, 54, 0.24) 100%),
-        linear-gradient(to bottom, rgba(255, 250, 246, 0.28) 0%, transparent 18%, transparent 76%, rgba(18, 42, 38, 0.26) 100%);
+        radial-gradient(ellipse at 50% 44%, rgba(16, 48, 52, 0.04) 0%, rgba(16, 36, 40, 0.28) 68%, rgba(12, 22, 26, 0.56) 100%),
+        linear-gradient(to bottom, rgba(14, 34, 40, 0.34) 0%, transparent 20%, transparent 74%, rgba(12, 26, 30, 0.46) 100%);
     }
 
-    /* Interactive 60fps canvas for water shimmer, floating dust motes & cursor ripples */
+    /* Interactive 60fps canvas for caustics, bubbles, plankton & cursor ripples */
     #heroAtmosphereCanvas {
       position: absolute;
       inset: 0;
@@ -1442,27 +1589,27 @@
       height: 100%;
       display: block;
       pointer-events: none;
-      z-index: 2;
+      z-index: 4;
     }
 
-    /* Subtle analog film grain over hero */
+    /* Subtle analog 35mm film grain */
     .unseen-grain {
       position: absolute;
       inset: 0;
       pointer-events: none;
-      z-index: 3;
-      opacity: 0.055;
-      background-image: radial-gradient(rgba(23, 22, 20, 0.9) 0.65px, transparent 0.65px);
+      z-index: 5;
+      opacity: 0.06;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.85) 0.65px, transparent 0.65px);
       background-size: 3px 3px;
     }
 
-    /* Top Minimal Header Bar */
+    /* Top Minimal Header Bar (luminous pearl white over Mars ocean) */
     .unseen-topbar {
       position: absolute;
       top: 0;
       left: 0;
       right: 0;
-      z-index: 6;
+      z-index: 8;
       padding: 1.5rem 2.1rem;
       display: flex;
       align-items: center;
@@ -1472,20 +1619,21 @@
 
     .unseen-logo {
       text-decoration: none;
-      color: var(--ink);
+      color: #fffaf5;
       font-size: 1.32rem;
       letter-spacing: -0.03em;
       font-weight: 600;
       display: inline-flex;
       align-items: baseline;
-      gap: 0.18rem;
+      gap: 0.2rem;
+      text-shadow: 0 2px 16px rgba(10, 28, 32, 0.42);
     }
 
     .unseen-logo em {
       font-family: 'Instrument Serif', serif;
       font-style: italic;
       font-weight: 400;
-      font-size: 1.48rem;
+      font-size: 1.5rem;
       letter-spacing: -0.01em;
     }
 
@@ -1497,12 +1645,12 @@
 
     .unseen-nav a {
       text-decoration: none;
-      color: var(--ink);
+      color: rgba(255, 250, 245, 0.92);
       font-size: 0.9rem;
       font-weight: 500;
-      opacity: 0.86;
       transition: opacity 0.2s ease, transform 0.2s ease;
       cursor: pointer;
+      text-shadow: 0 2px 12px rgba(10, 28, 32, 0.45);
     }
 
     .unseen-nav a:hover {
@@ -1511,18 +1659,20 @@
     }
 
     .unseen-dots-btn {
-      width: 40px;
-      height: 40px;
+      width: 42px;
+      height: 42px;
       border-radius: 50%;
-      border: none;
-      background: rgba(255, 255, 255, 0.92);
-      color: var(--ink);
+      border: 1px solid rgba(255, 255, 255, 0.42);
+      background: rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: #fff;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 4px;
       cursor: pointer;
-      box-shadow: 0 8px 24px rgba(23, 22, 20, 0.08);
+      box-shadow: 0 8px 24px rgba(10, 26, 30, 0.24);
       transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease;
     }
 
@@ -1530,18 +1680,18 @@
       width: 4px;
       height: 4px;
       border-radius: 50%;
-      background: var(--ink);
+      background: #fff;
     }
 
     .unseen-dots-btn:hover {
-      transform: scale(1.08);
-      background: #fff;
+      transform: scale(1.1);
+      background: rgba(255, 255, 255, 0.34);
     }
 
     /* Center Floating Editorial Headline */
     .unseen-center {
       position: relative;
-      z-index: 5;
+      z-index: 7;
       width: 100%;
       height: 100%;
       display: flex;
@@ -1549,36 +1699,39 @@
       align-items: center;
       justify-content: center;
       text-align: center;
-      padding: 0 1.5rem 2.5rem;
+      padding: 0 1.5rem 2.2rem;
+      transform-style: preserve-3d;
       transition: opacity 0.65s ease, transform 0.65s ease;
     }
 
     .unseen-eyebrow {
       font-size: 0.76rem;
       font-weight: 600;
-      letter-spacing: 0.14em;
+      letter-spacing: 0.18em;
       text-transform: uppercase;
-      color: rgba(23, 22, 20, 0.78);
-      margin-bottom: 0.65rem;
+      color: rgba(255, 248, 240, 0.88);
+      margin-bottom: 0.7rem;
       will-change: transform;
-      text-shadow: 0 1px 16px rgba(255, 248, 242, 0.7);
+      text-shadow: 0 2px 18px rgba(10, 32, 36, 0.55);
     }
 
     .unseen-title {
       display: flex;
       flex-direction: column;
       align-items: center;
-      line-height: 0.9;
-      color: #1c191a;
+      line-height: 0.88;
+      color: #fffaf5;
       user-select: none;
-      text-shadow: 0 4px 36px rgba(255, 248, 242, 0.45);
+      text-shadow:
+        0 8px 42px rgba(10, 30, 34, 0.45),
+        0 1px 0 rgba(255, 255, 255, 0.18);
     }
 
     .unseen-line-1 {
       font-family: 'Instrument Serif', serif;
       font-style: italic;
       font-weight: 400;
-      font-size: clamp(3.3rem, 8.8vw, 7.2rem);
+      font-size: clamp(3.5rem, 9.2vw, 7.6rem);
       letter-spacing: -0.02em;
       will-change: transform;
     }
@@ -1586,58 +1739,61 @@
     .unseen-line-2 {
       font-family: 'Plus Jakarta Sans', sans-serif;
       font-weight: 400;
-      font-size: clamp(2.9rem, 7.6vw, 6.2rem);
+      font-size: clamp(3rem, 7.8vw, 6.4rem);
       letter-spacing: -0.045em;
-      margin-top: -0.06em;
+      margin-top: -0.04em;
       will-change: transform;
     }
 
-    /* Subtle floating breathing wiggle on word wrap */
     .unseen-float-word {
       display: inline-block;
-      animation: gentleFloat 6.5s ease-in-out infinite;
+      animation: gentleFloat 5.6s ease-in-out infinite;
     }
 
     .unseen-line-2 .unseen-float-word {
-      animation-delay: -2.2s;
-      animation-duration: 7.4s;
+      animation-delay: -2.1s;
+      animation-duration: 6.4s;
     }
 
     @keyframes gentleFloat {
       0%, 100% { transform: translateY(0px) rotate(0deg); }
-      50% { transform: translateY(-5px) rotate(0.45deg); }
+      33% { transform: translateY(-7px) rotate(0.7deg); }
+      66% { transform: translateY(4px) rotate(-0.5deg); }
     }
 
-    /* Magnetic CTA Pill */
+    /* Frosted Liquid-Glass Magnetic CTA Pill */
     .unseen-cta-wrap {
-      margin-top: 2rem;
+      margin-top: 2.2rem;
       will-change: transform;
     }
 
     .unseen-cta {
+      position: relative;
       display: inline-flex;
       align-items: center;
-      gap: 0.5rem;
-      padding: 0.78rem 1.5rem;
+      gap: 0.55rem;
+      padding: 0.85rem 1.7rem;
       border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.9);
-      background: rgba(255, 255, 255, 0.92);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      color: var(--ink);
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      background: rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(16px) saturate(1.4);
+      -webkit-backdrop-filter: blur(16px) saturate(1.4);
+      color: #fffaf5;
       font-family: inherit;
-      font-size: 0.9rem;
+      font-size: 0.92rem;
       font-weight: 600;
       cursor: pointer;
-      box-shadow: 0 12px 32px rgba(23, 22, 20, 0.14);
-      transition: background 0.25s ease, color 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+      box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, 0.6),
+        0 14px 38px rgba(8, 28, 32, 0.32);
+      transition: background 0.28s ease, color 0.28s ease, box-shadow 0.28s ease, border-color 0.28s ease;
     }
 
     .unseen-cta:hover {
-      background: var(--ink);
-      color: #fff;
-      border-color: var(--ink);
-      box-shadow: 0 18px 42px rgba(23, 22, 20, 0.22);
+      background: #fffaf5;
+      color: #142224;
+      border-color: #fffaf5;
+      box-shadow: 0 20px 50px rgba(8, 28, 32, 0.44);
     }
 
     .unseen-cta-arrow {
@@ -1655,8 +1811,8 @@
       left: 0;
       right: 0;
       bottom: 0;
-      z-index: 6;
-      padding: 1.4rem 2.1rem;
+      z-index: 8;
+      padding: 1.45rem 2.1rem;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -1670,28 +1826,31 @@
     }
 
     .unseen-sound-btn {
-      width: 42px;
-      height: 42px;
+      width: 44px;
+      height: 44px;
       border-radius: 50%;
-      border: 1px solid rgba(255, 255, 255, 0.8);
-      background: rgba(255, 255, 255, 0.92);
-      color: var(--ink);
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      background: rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: #fffaf5;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      box-shadow: 0 8px 24px rgba(23, 22, 20, 0.12);
+      box-shadow: 0 10px 28px rgba(8, 26, 30, 0.28);
       transition: transform 0.25s ease, background 0.25s ease, color 0.25s ease;
     }
 
     .unseen-sound-btn:hover {
-      transform: scale(1.08);
+      transform: scale(1.09);
+      background: rgba(255, 255, 255, 0.36);
     }
 
     .unseen-sound-btn.is-playing {
-      background: var(--accent);
-      color: #fff;
-      border-color: var(--accent);
+      background: #fffaf5;
+      color: #0f4c3a;
+      border-color: #fffaf5;
     }
 
     .unseen-sound-btn .music-bars span {
@@ -1711,57 +1870,93 @@
     }
 
     .unseen-reel-pill {
-      padding: 0.56rem 1.25rem;
+      padding: 0.58rem 1.25rem;
       border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.68);
-      background: rgba(255, 255, 255, 0.18);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.52);
+      background: rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: #fffaf5;
       font-family: inherit;
       font-size: 0.82rem;
       font-weight: 600;
-      text-shadow: 0 1px 10px rgba(0, 0, 0, 0.25);
       cursor: pointer;
       transition: background 0.25s ease, color 0.25s ease, transform 0.2s ease;
     }
 
     .unseen-reel-pill:hover {
-      background: rgba(255, 255, 255, 0.92);
-      color: var(--ink);
-      text-shadow: none;
+      background: #fffaf5;
+      color: #142224;
       transform: translateY(-1px);
     }
 
     .unseen-globe-btn {
-      width: 40px;
-      height: 40px;
+      width: 42px;
+      height: 42px;
       border-radius: 50%;
-      border: none;
-      background: rgba(255, 255, 255, 0.9);
-      color: var(--ink);
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      background: rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: #fffaf5;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      box-shadow: 0 8px 24px rgba(23, 22, 20, 0.12);
-      transition: transform 0.25s ease;
+      box-shadow: 0 8px 24px rgba(8, 26, 30, 0.24);
+      transition: transform 0.25s ease, background 0.25s ease;
     }
 
     .unseen-globe-btn:hover {
       transform: translateY(3px);
+      background: rgba(255, 255, 255, 0.32);
     }
 
     .unseen-copy {
-      color: rgba(255, 255, 255, 0.92);
+      color: rgba(255, 250, 245, 0.88);
       font-size: 0.82rem;
       font-weight: 600;
-      letter-spacing: 0.04em;
-      text-shadow: 0 1px 10px rgba(0, 0, 0, 0.28);
+      letter-spacing: 0.06em;
+      text-shadow: 0 2px 12px rgba(8, 26, 30, 0.45);
+    }
+
+    /* Ring cursor adapts crisply to bright white over Mars underwater scene */
+    .cursor-dot.is-over-hero {
+      border-color: rgba(255, 250, 245, 0.88);
+      box-shadow: 0 0 18px rgba(180, 250, 244, 0.28);
+    }
+
+    .cursor-dot.is-over-hero::after {
+      background: #fffaf5;
+    }
+
+    .cursor-dot.is-over-hero.active {
+      background: rgba(255, 250, 245, 0.18);
+      border-color: #fffaf5;
     }
 
     /* ============================================
-       DEEP DIVE UNDERWATER TRANSITION OVERLAY
+       LIQUID 3D FLOAT ENTRANCE & TILT ON PORTFOLIO CARDS
+       (Echoes unseen.co floating warped project cards!)
+       ============================================ */
+    body.view-portfolio .project-card,
+    body.view-portfolio .reel-card {
+      transform-style: preserve-3d;
+      will-change: transform;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
+    }
+
+    body.dive-entering #portfolioWorld .container {
+      animation: portfolioLiquidRise 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes portfolioLiquidRise {
+      0% { transform: perspective(1200px) translateY(52px) rotateX(4deg) scale(0.96); opacity: 0.2; }
+      100% { transform: perspective(1200px) translateY(0) rotateX(0deg) scale(1); opacity: 1; }
+    }
+
+    /* ============================================
+       DEEP DIVE / RESURFACE UNDERWATER TRANSITION OVERLAY
        ============================================ */
     .dive-overlay {
       position: fixed;
@@ -1775,7 +1970,7 @@
 
     .dive-overlay.is-active {
       visibility: visible;
-      animation: diveCurtain 1.35s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+      animation: diveCurtain 1.4s cubic-bezier(0.65, 0, 0.35, 1) forwards;
     }
 
     @keyframes diveCurtain {
@@ -1784,15 +1979,15 @@
         backdrop-filter: blur(0px);
         -webkit-backdrop-filter: blur(0px);
       }
-      38% {
+      36% {
         opacity: 1;
-        backdrop-filter: blur(10px);
-        -webkit-backdrop-filter: blur(10px);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
       }
-      64% {
+      66% {
         opacity: 1;
-        backdrop-filter: blur(12px);
-        -webkit-backdrop-filter: blur(12px);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
       }
       100% {
         opacity: 0;
@@ -1805,31 +2000,41 @@
       position: absolute;
       inset: 0;
       background:
-        radial-gradient(ellipse at 50% 25%, rgba(124, 210, 198, 0.38) 0%, rgba(15, 76, 58, 0.62) 48%, rgba(8, 28, 26, 0.86) 100%);
+        radial-gradient(ellipse at 50% 24%, rgba(132, 236, 228, 0.42) 0%, rgba(19, 86, 82, 0.72) 48%, rgba(18, 28, 32, 0.92) 100%);
     }
 
     .dive-surface-wave {
       position: absolute;
-      left: -10%;
-      width: 120%;
-      height: 160%;
+      left: -12%;
+      width: 124%;
+      height: 170%;
       top: 100%;
       background: linear-gradient(to bottom,
-        rgba(220, 250, 245, 0.55) 0%,
-        rgba(46, 134, 120, 0.5) 14%,
-        rgba(12, 54, 46, 0.82) 50%,
-        rgba(246, 243, 238, 0.96) 100%);
+        rgba(220, 255, 250, 0.62) 0%,
+        rgba(56, 158, 150, 0.56) 14%,
+        rgba(14, 58, 56, 0.86) 50%,
+        rgba(246, 243, 238, 0.98) 100%);
       border-radius: 46% 46% 0 0 / 12% 12% 0 0;
     }
 
     .dive-overlay.is-active .dive-surface-wave {
-      animation: waveRise 1.35s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+      animation: waveRise 1.4s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+    }
+
+    .dive-overlay.is-resurface .dive-surface-wave {
+      animation: waveDrop 1.25s cubic-bezier(0.65, 0, 0.35, 1) forwards;
     }
 
     @keyframes waveRise {
       0% { transform: translateY(0%); }
       52% { transform: translateY(-76%); }
-      100% { transform: translateY(-135%); }
+      100% { transform: translateY(-138%); }
+    }
+
+    @keyframes waveDrop {
+      0% { transform: translateY(-138%); }
+      52% { transform: translateY(-68%); }
+      100% { transform: translateY(0%); }
     }
 
     .dive-bubbles {
@@ -1842,21 +2047,15 @@
       position: absolute;
       bottom: -40px;
       border-radius: 50%;
-      background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.85), rgba(180, 240, 232, 0.25) 55%, rgba(255, 255, 255, 0.08) 100%);
-      border: 1px solid rgba(255, 255, 255, 0.45);
-      animation: bubbleRise 1.25s ease-in forwards;
+      background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.9), rgba(180, 248, 242, 0.28) 55%, rgba(255, 255, 255, 0.08) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.5);
+      animation: bubbleRise 1.3s ease-in forwards;
     }
 
     @keyframes bubbleRise {
-      0% {
-        transform: translateY(0) translateX(0) scale(0.6);
-        opacity: 0;
-      }
-      22% { opacity: 0.85; }
-      100% {
-        transform: translateY(-115vh) translateX(var(--bx, 18px)) scale(1.25);
-        opacity: 0;
-      }
+      0% { transform: translateY(0) translateX(0) scale(0.55); opacity: 0; }
+      22% { opacity: 0.9; }
+      100% { transform: translateY(-115vh) translateX(var(--bx, 18px)) scale(1.3); opacity: 0; }
     }
 
     .dive-label {
@@ -1864,17 +2063,17 @@
       top: 50%;
       left: 50%;
       transform: translate(-50%, -50%);
-      color: rgba(255, 255, 255, 0.94);
+      color: rgba(255, 252, 248, 0.96);
       font-family: 'Instrument Serif', serif;
       font-style: italic;
-      font-size: clamp(1.6rem, 3.6vw, 2.5rem);
+      font-size: clamp(1.7rem, 3.8vw, 2.7rem);
       letter-spacing: 0.02em;
-      text-shadow: 0 4px 24px rgba(0, 0, 0, 0.3);
+      text-shadow: 0 4px 26px rgba(0, 0, 0, 0.35);
       opacity: 0;
     }
 
     .dive-overlay.is-active .dive-label {
-      animation: diveText 1.25s ease forwards;
+      animation: diveText 1.3s ease forwards;
     }
 
     @keyframes diveText {
@@ -1884,7 +2083,6 @@
       100% { opacity: 0; transform: translate(-50%, -72%); }
     }
 
-    /* Submerged indicator pill inside music button */
     .music-toggle.is-submerged {
       background: #143f36;
       border-color: #2d7a69;
@@ -1896,47 +2094,60 @@
       .unseen-bottombar {
         padding: 1.05rem 1.2rem;
       }
-      .unseen-nav a {
-        display: none;
-      }
+      .unseen-nav a,
       .unseen-globe-btn {
         display: none;
       }
       .unseen-reel-pill {
-        padding: 0.48rem 0.95rem;
+        padding: 0.5rem 1rem;
         font-size: 0.78rem;
       }
-      section.unseen-hero {
-        min-height: 540px;
+      .liquid-orb {
+        opacity: 0.65;
       }
     }
 </style>
 </head>
-<body class="in-unseen-hero">
+<body class="view-hero">
 
   <div class="cursor-dot" id="cursor"></div>
 
-  <!-- Deep Dive Underwater Transition Overlay -->
+  <!-- Deep Dive / Resurface Underwater Transition Overlay -->
   <div class="dive-overlay" id="diveOverlay" aria-hidden="true">
     <div class="dive-water-wash"></div>
     <div class="dive-surface-wave"></div>
     <div class="dive-bubbles" id="diveBubbles"></div>
-    <div class="dive-label">Diving into the work…</div>
+    <div class="dive-label" id="diveLabel">Diving into the work…</div>
   </div>
 
-  <!-- Unseen-Inspired Dreamy Interactive Hero (First Screen) -->
+  <!-- Mars Underwater 3D Liquid-Glass Hero (ONLY visible screen on load!) -->
   <section class="unseen-hero" id="unseenHero" aria-label="Yogendra Meena — Welcome">
     <div class="unseen-scene" id="unseenScene">
       <div class="unseen-bg-wrap" id="unseenBgWrap">
         <img
           class="unseen-bg-img"
-          src="assets/hero-scene.jpg"
-          alt="Dreamy sunlit architectural sanctuary with calm reflective water"
+          src="assets/mars-underwater.jpg"
+          alt="Surreal sanctuary submerged underwater on Mars with sunlit god-rays and floating glass orbs"
           fetchpriority="high"
         />
       </div>
+
+      <!-- Swaying Underwater Sunbeams (God-Rays) -->
+      <div class="mars-godrays" id="marsGodRays" aria-hidden="true"></div>
+
+      <!-- 6 Floating 3D Morphing Liquid-Glass Orbs at different parallax depths -->
+      <div class="liquid-orbs" id="liquidOrbs" aria-hidden="true">
+        <div class="liquid-orb" data-depth="1.5" style="width:128px;height:128px;top:16%;left:17%;"></div>
+        <div class="liquid-orb" data-depth="0.9" style="width:74px;height:74px;top:64%;left:26%;"></div>
+        <div class="liquid-orb" data-depth="2.0" style="width:154px;height:154px;top:56%;right:15%;"></div>
+        <div class="liquid-orb" data-depth="1.2" style="width:92px;height:92px;top:22%;right:21%;"></div>
+        <div class="liquid-orb" data-depth="0.7" style="width:52px;height:52px;top:38%;left:36%;"></div>
+        <div class="liquid-orb" data-depth="1.7" style="width:62px;height:62px;top:73%;right:34%;"></div>
+      </div>
+
       <div class="unseen-chroma" aria-hidden="true"></div>
       <div class="unseen-vignette" aria-hidden="true"></div>
+      <div class="unseen-chroma-edges" id="chromaEdges" aria-hidden="true"></div>
       <canvas id="heroAtmosphereCanvas" aria-hidden="true"></canvas>
       <div class="unseen-grain" aria-hidden="true"></div>
     </div>
@@ -1946,7 +2157,7 @@
       <a href="#unseenHero" class="unseen-logo">yogendra <em>studio</em></a>
       <nav class="unseen-nav" aria-label="Primary intro navigation">
         <a href="#work" data-dive-target="#work">Index</a>
-        <a href="#work" data-dive-target="#portfolioStart">Projects</a>
+        <a href="#portfolioStart" data-dive-target="#portfolioStart">Projects</a>
         <a href="#contact" data-dive-target="#contact">Contact</a>
         <button class="unseen-dots-btn" type="button" aria-label="Explore portfolio" data-dive-target="#portfolioStart">
           <span></span><span></span>
@@ -1954,7 +2165,7 @@
       </nav>
     </div>
 
-    <!-- Center Floating Editorial Headline + Magnetic CTA -->
+    <!-- Center Floating Editorial Headline + Liquid-Glass Magnetic CTA -->
     <div class="unseen-center" id="unseenCenter">
       <p class="unseen-eyebrow" id="unseenEyebrow">A motion, video &amp; visual storytelling studio</p>
       <h1 class="unseen-title" id="unseenTitle">
@@ -1989,6 +2200,9 @@
       <span class="unseen-copy">©2026</span>
     </div>
   </section>
+
+  <!-- Hidden on initial load; revealed ONLY after the Deep Dive transition! -->
+  <div id="portfolioWorld">
 
   <!-- Navigation -->
   <header id="portfolioStart">
@@ -2272,6 +2486,8 @@
     <br />
     Music by <a href="https://pixabay.com/users/penguinmusic-24940186/?utm_source=link-attribution&amp;utm_medium=referral&amp;utm_campaign=music&amp;utm_content=12641" target="_blank" rel="noopener">Oleksandr Stepanov</a> from <a href="https://pixabay.com/music//?utm_source=link-attribution&amp;utm_medium=referral&amp;utm_campaign=music&amp;utm_content=12641" target="_blank" rel="noopener">Pixabay</a>
   </footer>
+
+  </div><!-- /#portfolioWorld -->
 
   <!-- Video Lightbox Modal -->
   <div class="modal" id="videoModal" onclick="closeVideo(event)">
@@ -2999,8 +3215,13 @@
     // UNSEEN-INSPIRED HERO PHYSICS, WATER RIPPLES & DEEP DIVE
     // ============================================
     (function initUnseenHero() {
+      const htmlEl = document.documentElement;
+      const bodyEl = document.body;
       const hero = document.getElementById('unseenHero');
       const bgWrap = document.getElementById('unseenBgWrap');
+      const godRays = document.getElementById('marsGodRays');
+      const chromaEdges = document.getElementById('chromaEdges');
+      const orbs = Array.from(document.querySelectorAll('.liquid-orb'));
       const eyebrow = document.getElementById('unseenEyebrow');
       const line1 = document.getElementById('unseenLine1');
       const line2 = document.getElementById('unseenLine2');
@@ -3009,7 +3230,9 @@
       const canvas = document.getElementById('heroAtmosphereCanvas');
       const diveOverlay = document.getElementById('diveOverlay');
       const diveBubbles = document.getElementById('diveBubbles');
+      const diveLabel = document.getElementById('diveLabel');
       const surfaceNavLink = document.getElementById('surfaceNavLink');
+      const portfolioLogo = document.querySelector('#portfolioStart .logo');
 
       if (!hero || !canvas) return;
       const ctx = canvas.getContext('2d');
@@ -3017,8 +3240,8 @@
 
       let w = 0;
       let h = 0;
-      let heroVisible = true;
-      let targetMx = 0; // normalized -1 .. 1
+      let inHeroMode = true;
+      let targetMx = 0;
       let targetMy = 0;
       let mx = 0;
       let my = 0;
@@ -3026,63 +3249,75 @@
       let prevPy = 0;
       let cursorVel = 0;
       let lastRippleAt = 0;
-      let isDiving = false;
+      let isTransitioning = false;
 
-      // Floating dust motes + cursor water ripples
+      // Ambient underwater plankton + rising glass bubbles + cursor wake ripples
       const motes = [];
+      const bubbles = [];
       const ripples = [];
 
       function resize() {
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        w = hero.clientWidth || window.innerWidth;
-        h = hero.clientHeight || window.innerHeight;
+        w = window.innerWidth;
+        h = window.innerHeight;
         canvas.width = Math.max(1, Math.round(w * dpr));
         canvas.height = Math.max(1, Math.round(h * dpr));
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
         if (motes.length === 0) {
-          const count = Math.min(48, Math.max(22, Math.round(w / 32)));
-          for (let i = 0; i < count; i++) {
+          const mCount = Math.min(56, Math.max(24, Math.round(w / 26)));
+          for (let i = 0; i < mCount; i++) {
             motes.push({
               x: Math.random() * w,
               y: Math.random() * h,
-              r: 0.9 + Math.random() * 2.1,
-              vx: (Math.random() - 0.5) * 0.18,
-              vy: -0.06 - Math.random() * 0.16,
+              r: 0.8 + Math.random() * 2.2,
+              vx: (Math.random() - 0.5) * 0.25,
+              vy: -0.08 - Math.random() * 0.22,
               phase: Math.random() * Math.PI * 2,
-              alpha: 0.25 + Math.random() * 0.5
+              alpha: 0.25 + Math.random() * 0.55
+            });
+          }
+        }
+        if (bubbles.length === 0) {
+          const bCount = Math.min(28, Math.max(14, Math.round(w / 52)));
+          for (let i = 0; i < bCount; i++) {
+            bubbles.push({
+              x: Math.random() * w,
+              y: Math.random() * h,
+              r: 2.2 + Math.random() * 7.5,
+              vy: -0.28 - Math.random() * 0.65,
+              sway: 0.4 + Math.random() * 1.1,
+              phase: Math.random() * Math.PI * 2,
+              alpha: 0.22 + Math.random() * 0.4
             });
           }
         }
       }
 
       hero.addEventListener('pointermove', e => {
-        const rect = hero.getBoundingClientRect();
-        const px = e.clientX - rect.left;
-        const py = e.clientY - rect.top;
+        const px = e.clientX;
+        const py = e.clientY;
+        targetMx = (px / Math.max(1, w)) * 2 - 1;
+        targetMy = (py / Math.max(1, h)) * 2 - 1;
 
-        targetMx = (px / Math.max(1, rect.width)) * 2 - 1;
-        targetMy = (py / Math.max(1, rect.height)) * 2 - 1;
-
-        hero.style.setProperty('--mx', `${(px / Math.max(1, rect.width)) * 100}%`);
-        hero.style.setProperty('--my', `${(py / Math.max(1, rect.height)) * 100}%`);
+        hero.style.setProperty('--mx', `${(px / Math.max(1, w)) * 100}%`);
+        hero.style.setProperty('--my', `${(py / Math.max(1, h)) * 100}%`);
 
         const dist = Math.hypot(px - prevPx, py - prevPy);
-        cursorVel = Math.min(2.2, dist / 24);
+        cursorVel = Math.min(2.6, dist / 18);
         prevPx = px;
         prevPy = py;
 
         const now = performance.now();
-        if (!prefersReduced && now - lastRippleAt > 90 && dist > 6) {
+        if (!prefersReduced && now - lastRippleAt > 65 && dist > 5) {
           ripples.push({
             x: px,
             y: py,
             r: 6,
-            maxR: py > rect.height * 0.68 ? 115 : 68,
-            alpha: py > rect.height * 0.68 ? 0.34 : 0.18,
-            isWater: py > rect.height * 0.68
+            maxR: 78 + cursorVel * 24,
+            alpha: 0.26 + Math.min(0.18, cursorVel * 0.08)
           });
-          if (ripples.length > 18) ripples.shift();
+          if (ripples.length > 22) ripples.shift();
           lastRippleAt = now;
         }
       }, { passive: true });
@@ -3093,112 +3328,156 @@
       });
 
       function tick(time) {
-        if (heroVisible && !prefersReduced) {
-          // Smooth spring interpolation for silky motion
-          mx += (targetMx - mx) * 0.065;
-          my += (targetMy - my) * 0.065;
-          cursorVel *= 0.92;
+        if (inHeroMode && !prefersReduced) {
+          mx += (targetMx - mx) * 0.07;
+          my += (targetMy - my) * 0.07;
+          cursorVel *= 0.91;
 
           const t = time * 0.001;
-          const wiggleX = Math.sin(t * 1.15) * 3.5;
-          const wiggleY = Math.cos(t * 0.9) * 3;
+          const swayX = Math.sin(t * 1.1) * 7;
+          const swayY = Math.cos(t * 0.85) * 6;
 
-          // Real-time 3D parallax + subtle tilt on architectural scene
+          // Strong expressive 3D liquid parallax & tilt on Mars underwater scene
           if (bgWrap) {
-            const bgX = -mx * 24 + wiggleX * 0.45;
-            const bgY = -my * 16 + wiggleY * 0.45;
-            const rx = -my * 1.6;
-            const ry = mx * 2.1;
-            const zoom = 1.03 + cursorVel * 0.009;
+            const bgX = -mx * 36 + swayX;
+            const bgY = -my * 24 + swayY;
+            const rx = -my * 3.8;
+            const ry = mx * 4.8;
+            const zoom = 1.05 + cursorVel * 0.015;
             bgWrap.style.transform = `translate3d(${bgX.toFixed(2)}px, ${bgY.toFixed(2)}px, 0) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) scale(${zoom.toFixed(4)})`;
           }
 
-          // Floating, reactive wiggle on typography planes (different depths!)
+          // Dynamic RGB chromatic aberration edge shimmer on fast cursor movement
+          if (chromaEdges) {
+            const ab = Math.min(0.38, 0.14 + cursorVel * 0.11);
+            chromaEdges.style.setProperty('--ab', ab.toFixed(3));
+          }
+
+          // God-rays drift opposite the cursor
+          if (godRays) {
+            const gx = mx * -26;
+            const gRot = mx * -4.5;
+            godRays.style.marginLeft = `${gx.toFixed(1)}px`;
+            godRays.style.filter = `blur(${(16 + cursorVel * 3).toFixed(1)}px)`;
+            godRays.style.opacity = String(Math.min(1, 0.78 + cursorVel * 0.08));
+          }
+
+          // 6 Floating 3D Liquid-Glass Orbs at independent Z-depths with figure-8 bobbing
+          orbs.forEach((orb, idx) => {
+            const depth = parseFloat(orb.dataset.depth || '1');
+            const ox = mx * 34 * depth + Math.sin(t * (0.75 + idx * 0.12) + idx * 1.4) * (16 + depth * 6);
+            const oy = my * 24 * depth + Math.cos(t * (0.62 + idx * 0.1) + idx * 2.1) * (14 + depth * 5);
+            const rot = Math.sin(t * 0.5 + idx) * 14 + mx * 10 * depth;
+            const scale = 1 + Math.sin(t * 0.9 + idx * 1.7) * 0.06 + cursorVel * 0.02;
+            orb.style.transform = `translate3d(${ox.toFixed(1)}px, ${oy.toFixed(1)}px, 0) rotate(${rot.toFixed(1)}deg) scale(${scale.toFixed(3)})`;
+          });
+
+          // Floating, reactive 3D wiggle on hero typography planes
           if (eyebrow) {
-            eyebrow.style.transform = `translate3d(${(mx * 10).toFixed(2)}px, ${(my * 7).toFixed(2)}px, 0)`;
+            eyebrow.style.transform = `translate3d(${(mx * 16).toFixed(1)}px, ${(my * 11).toFixed(1)}px, 0)`;
           }
           if (line1) {
-            const rot1 = mx * 1.45 + Math.sin(t * 1.6 + mx) * (0.4 + cursorVel * 0.7);
-            line1.style.transform = `translate3d(${(mx * 20 + wiggleX).toFixed(2)}px, ${(my * 13).toFixed(2)}px, 0) rotate(${rot1.toFixed(2)}deg)`;
+            const rot1 = mx * 2.2 + Math.sin(t * 1.55 + mx) * (0.65 + cursorVel * 1.1);
+            const sk1 = Math.sin(t * 1.1) * 0.6 + cursorVel * mx * 1.8;
+            line1.style.transform = `translate3d(${(mx * 28 + swayX * 0.8).toFixed(1)}px, ${(my * 18 + swayY * 0.5).toFixed(1)}px, 0) rotate(${rot1.toFixed(2)}deg) skewX(${sk1.toFixed(2)}deg)`;
           }
           if (line2) {
-            const rot2 = -mx * 1.2 + Math.cos(t * 1.45 - mx) * (0.35 + cursorVel * 0.65);
-            line2.style.transform = `translate3d(${(mx * 14 - wiggleX * 0.7).toFixed(2)}px, ${(my * 10).toFixed(2)}px, 0) rotate(${rot2.toFixed(2)}deg)`;
+            const rot2 = -mx * 1.9 + Math.cos(t * 1.4 - mx) * (0.6 + cursorVel * 0.95);
+            const sk2 = -Math.cos(t * 1.0) * 0.55 - cursorVel * mx * 1.5;
+            line2.style.transform = `translate3d(${(mx * 20 - swayX * 0.6).toFixed(1)}px, ${(my * 14 - swayY * 0.4).toFixed(1)}px, 0) rotate(${rot2.toFixed(2)}deg) skewX(${sk2.toFixed(2)}deg)`;
           }
           if (ctaWrap) {
-            ctaWrap.style.transform = `translate3d(${(mx * 12).toFixed(2)}px, ${(my * 9).toFixed(2)}px, 0)`;
+            ctaWrap.style.transform = `translate3d(${(mx * 18).toFixed(1)}px, ${(my * 13).toFixed(1)}px, 0)`;
           }
 
-          // Draw live water shimmer + floating light motes + cursor ripples
+          // 60fps Underwater atmosphere canvas
           ctx.clearRect(0, 0, w, h);
 
-          // Bottom pool gentle horizontal light caustics
-          const poolTop = h * 0.76;
+          // Top surface liquid caustic ribbons
           ctx.save();
-          for (let i = 0; i < 6; i++) {
-            const ry = poolTop + (i / 6) * (h - poolTop) + Math.sin(t * 1.2 + i * 1.1) * 4;
-            const shift = Math.sin(t * 0.9 + i * 0.8) * 28 + mx * (14 + i * 6);
+          for (let i = 0; i < 5; i++) {
+            const ry = 22 + i * 24 + Math.sin(t * 1.4 + i * 1.2) * 8;
+            const shift = Math.sin(t * 0.85 + i * 0.9) * 38 + mx * (22 + i * 8);
             const grad = ctx.createLinearGradient(w * 0.1 + shift, ry, w * 0.9 + shift, ry);
-            grad.addColorStop(0, 'rgba(255,255,255,0)');
-            grad.addColorStop(0.5, `rgba(240, 252, 248, ${(0.09 + Math.abs(mx) * 0.05).toFixed(3)})`);
-            grad.addColorStop(1, 'rgba(255,255,255,0)');
+            grad.addColorStop(0, 'rgba(200,255,248,0)');
+            grad.addColorStop(0.5, `rgba(214, 255, 248, ${(0.11 + Math.abs(mx) * 0.06).toFixed(3)})`);
+            grad.addColorStop(1, 'rgba(200,255,248,0)');
             ctx.strokeStyle = grad;
-            ctx.lineWidth = 1.2;
+            ctx.lineWidth = 1.6;
             ctx.beginPath();
-            ctx.moveTo(w * 0.05 + shift, ry);
-            ctx.quadraticCurveTo(w * 0.5 + shift * 0.4, ry + Math.sin(t * 2 + i) * 5, w * 0.95 + shift, ry);
+            ctx.moveTo(w * 0.04 + shift, ry);
+            ctx.quadraticCurveTo(w * 0.5 + shift * 0.45, ry + Math.sin(t * 2.1 + i) * 10, w * 0.96 + shift, ry);
             ctx.stroke();
           }
           ctx.restore();
 
-          // Luminous drifting dust motes (repelled gently by cursor)
+          // Luminous plankton motes repelled gently by cursor
           const cpx = ((mx + 1) / 2) * w;
           const cpy = ((my + 1) / 2) * h;
           for (let i = 0; i < motes.length; i++) {
             const m = motes[i];
-            m.x += m.vx + Math.sin(t * 0.8 + m.phase) * 0.22;
+            m.x += m.vx + Math.sin(t * 0.9 + m.phase) * 0.35 + mx * 0.25;
             m.y += m.vy;
-
             const dx = m.x - cpx;
             const dy = m.y - cpy;
             const d = Math.hypot(dx, dy);
-            if (d < 130 && d > 1) {
-              const push = (1 - d / 130) * 1.2;
+            if (d < 150 && d > 1) {
+              const push = (1 - d / 150) * 1.8;
               m.x += (dx / d) * push;
               m.y += (dy / d) * push;
             }
-
-            if (m.y < -8) { m.y = h + 8; m.x = Math.random() * w; }
-            if (m.x < -8) m.x = w + 8;
-            if (m.x > w + 8) m.x = -8;
-
-            const twinkle = 0.65 + 0.35 * Math.sin(t * 2.1 + m.phase);
-            ctx.fillStyle = `rgba(255, 252, 244, ${(m.alpha * twinkle).toFixed(3)})`;
+            if (m.y < -10) { m.y = h + 10; m.x = Math.random() * w; }
+            if (m.x < -10) m.x = w + 10;
+            if (m.x > w + 10) m.x = -10;
+            const twinkle = 0.6 + 0.4 * Math.sin(t * 2.4 + m.phase);
+            ctx.fillStyle = `rgba(225, 255, 248, ${(m.alpha * twinkle).toFixed(3)})`;
             ctx.beginPath();
             ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
             ctx.fill();
           }
 
-          // Expanding soft ripple rings along cursor trail
+          // Rising translucent glass micro-bubbles
+          for (let i = 0; i < bubbles.length; i++) {
+            const b = bubbles[i];
+            b.y += b.vy;
+            b.x += Math.sin(t * b.sway + b.phase) * 0.45;
+            const dx = b.x - cpx;
+            const dy = b.y - cpy;
+            const d = Math.hypot(dx, dy);
+            if (d < 130 && d > 1) {
+              b.x += (dx / d) * 1.4;
+              b.y += (dy / d) * 0.6;
+            }
+            if (b.y < -20) { b.y = h + 20; b.x = Math.random() * w; }
+
+            ctx.save();
+            ctx.strokeStyle = `rgba(228, 255, 252, ${b.alpha.toFixed(3)})`;
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+            ctx.stroke();
+
+            ctx.fillStyle = `rgba(255, 255, 255, ${(b.alpha * 1.1).toFixed(3)})`;
+            ctx.beginPath();
+            ctx.arc(b.x - b.r * 0.32, b.y - b.r * 0.32, Math.max(0.8, b.r * 0.24), 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+
+          // Expanding silky liquid ripple rings along cursor wake
           for (let i = ripples.length - 1; i >= 0; i--) {
             const rp = ripples[i];
-            rp.r += rp.isWater ? 1.55 : 1.15;
-            rp.alpha *= rp.isWater ? 0.96 : 0.945;
+            rp.r += 1.75;
+            rp.alpha *= 0.95;
             if (rp.alpha < 0.015 || rp.r > rp.maxR) {
               ripples.splice(i, 1);
               continue;
             }
             ctx.save();
-            ctx.strokeStyle = rp.isWater
-              ? `rgba(232, 255, 248, ${rp.alpha.toFixed(3)})`
-              : `rgba(255, 255, 255, ${rp.alpha.toFixed(3)})`;
-            ctx.lineWidth = rp.isWater ? 1.3 : 0.9;
+            ctx.strokeStyle = `rgba(218, 255, 248, ${rp.alpha.toFixed(3)})`;
+            ctx.lineWidth = 1.15;
             ctx.beginPath();
-            if (rp.isWater) {
-              ctx.ellipse(rp.x, rp.y, rp.r, rp.r * 0.32, 0, 0, Math.PI * 2);
-            } else {
-              ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
-            }
+            ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
             ctx.stroke();
             ctx.restore();
           }
@@ -3206,12 +3485,12 @@
         requestAnimationFrame(tick);
       }
 
-      // Magnetic pull effect specifically on the View my work pill
+      // Magnetic pull on View my work pill
       if (diveBtn && !prefersReduced) {
         diveBtn.addEventListener('pointermove', e => {
           const r = diveBtn.getBoundingClientRect();
-          const ox = (e.clientX - (r.left + r.width / 2)) * 0.28;
-          const oy = (e.clientY - (r.top + r.height / 2)) * 0.34;
+          const ox = (e.clientX - (r.left + r.width / 2)) * 0.32;
+          const oy = (e.clientY - (r.top + r.height / 2)) * 0.38;
           diveBtn.style.transform = `translate3d(${ox.toFixed(1)}px, ${oy.toFixed(1)}px, 0)`;
         });
         diveBtn.addEventListener('pointerleave', () => {
@@ -3219,30 +3498,28 @@
         });
       }
 
-      // Spawn delicate rising bubbles during the Deep Dive transition
-      function spawnDiveBubbles() {
+      function spawnDiveBubbles(count = 26) {
         if (!diveBubbles) return;
         diveBubbles.innerHTML = '';
-        for (let i = 0; i < 20; i++) {
+        for (let i = 0; i < count; i++) {
           const b = document.createElement('span');
           b.className = 'dive-bubble';
-          const size = 8 + Math.random() * 26;
+          const size = 8 + Math.random() * 32;
           b.style.width = `${size}px`;
           b.style.height = `${size}px`;
           b.style.left = `${Math.random() * 100}%`;
-          b.style.animationDelay = `${Math.random() * 0.32}s`;
-          b.style.animationDuration = `${0.95 + Math.random() * 0.55}s`;
-          b.style.setProperty('--bx', `${(Math.random() - 0.5) * 70}px`);
+          b.style.animationDelay = `${Math.random() * 0.34}s`;
+          b.style.animationDuration = `${0.9 + Math.random() * 0.58}s`;
+          b.style.setProperty('--bx', `${(Math.random() - 0.5) * 90}px`);
           diveBubbles.appendChild(b);
         }
       }
 
-      // Signature Deep Dive transition + underwater sound morph
+      // Enter Portfolio (Deep Dive into underwater world -> unlocks #portfolioWorld)
       function triggerDeepDive(targetSelector) {
-        if (isDiving) return;
-        isDiving = true;
+        if (isTransitioning) return;
+        isTransitioning = true;
 
-        // Kick off music inside user gesture if not muted and not started yet
         if (!musicPlaying && !userMuted) {
           startAmbientMusic({
             fromToggle: false,
@@ -3253,65 +3530,112 @@
         }
         playWaterTransitionSfx('dive');
 
+        if (diveLabel) diveLabel.textContent = 'Diving into the work…';
         hero.classList.add('is-diving');
         if (diveOverlay) {
-          spawnDiveBubbles();
-          diveOverlay.classList.remove('is-active');
-          void diveOverlay.offsetWidth; // restart animation cleanly
+          spawnDiveBubbles(28);
+          diveOverlay.classList.remove('is-active', 'is-resurface');
+          void diveOverlay.offsetWidth;
           diveOverlay.classList.add('is-active');
         }
 
-        const targetEl = document.querySelector(targetSelector || '#portfolioStart');
-
-        // Jump right beneath the water curtain peak so reveal feels seamless
         setTimeout(() => {
+          inHeroMode = false;
+          htmlEl.classList.remove('view-hero');
+          bodyEl.classList.remove('view-hero');
+          bodyEl.classList.add('view-portfolio', 'dive-entering');
+
+          // Ensure car-sketch canvas and observers resize cleanly now that #portfolioWorld is visible
+          window.dispatchEvent(new Event('resize'));
+          window.scrollTo({ top: 0, behavior: 'auto' });
+
+          const targetEl = targetSelector && targetSelector !== '#portfolioStart'
+            ? document.querySelector(targetSelector)
+            : null;
           if (targetEl) {
             targetEl.scrollIntoView({ behavior: 'auto', block: 'start' });
           }
-          document.body.classList.remove('in-unseen-hero');
-        }, 580);
+
+          // Trigger scroll-reveal checks on visible sections
+          document.querySelectorAll('.reveal').forEach(el => {
+            const rect = el.getBoundingClientRect();
+            if (rect.top < window.innerHeight * 1.1) el.classList.add('visible');
+          });
+        }, 620);
 
         setTimeout(() => {
           hero.classList.remove('is-diving');
+          bodyEl.classList.remove('dive-entering');
           if (diveOverlay) diveOverlay.classList.remove('is-active');
-          isDiving = false;
-        }, 1400);
+          isTransitioning = false;
+        }, 1450);
       }
 
-      // Attach deep-dive handler to all hero dive triggers
+      // Return to Mars Underwater Front Gate (Resurface transition!)
+      function triggerResurface(e) {
+        if (e) e.preventDefault();
+        if (isTransitioning || inHeroMode) return;
+        isTransitioning = true;
+
+        if (typeof stopShowreelInline === 'function') stopShowreelInline(true);
+        playWaterTransitionSfx('surface');
+        applySubmergedAudio(false, false);
+
+        if (diveLabel) diveLabel.textContent = 'Surfacing…';
+        bodyEl.classList.add('is-resurfacing');
+        if (diveOverlay) {
+          spawnDiveBubbles(18);
+          diveOverlay.classList.remove('is-active', 'is-resurface');
+          void diveOverlay.offsetWidth;
+          diveOverlay.classList.add('is-active', 'is-resurface');
+        }
+
+        setTimeout(() => {
+          inHeroMode = true;
+          htmlEl.classList.add('view-hero');
+          bodyEl.classList.add('view-hero');
+          bodyEl.classList.remove('view-portfolio', 'is-resurfacing');
+          hero.classList.add('is-entering');
+          window.scrollTo({ top: 0, behavior: 'auto' });
+        }, 560);
+
+        setTimeout(() => {
+          hero.classList.remove('is-entering');
+          if (diveOverlay) diveOverlay.classList.remove('is-active', 'is-resurface');
+          isTransitioning = false;
+        }, 1350);
+      }
+
       document.querySelectorAll('[data-dive-target]').forEach(el => {
         el.addEventListener('click', e => {
           e.preventDefault();
-          const target = el.getAttribute('data-dive-target') || '#portfolioStart';
-          triggerDeepDive(target);
+          triggerDeepDive(el.getAttribute('data-dive-target') || '#portfolioStart');
         });
       });
 
-      // Resurface SFX when clicking Intro ↑ in portfolio header
-      if (surfaceNavLink) {
-        surfaceNavLink.addEventListener('click', () => {
-          playWaterTransitionSfx('surface');
-          applySubmergedAudio(false, false);
-        });
-      }
+      if (surfaceNavLink) surfaceNavLink.addEventListener('click', triggerResurface);
+      if (portfolioLogo) portfolioLogo.addEventListener('click', triggerResurface);
 
-      // Auto-sync hero / submerged audio & floating sound pill on natural scrolling
-      const heroObserver = new IntersectionObserver(entries => {
-        entries.forEach(entry => {
-          heroVisible = entry.isIntersecting;
-          const inHero = entry.intersectionRatio > 0.35;
-          document.body.classList.toggle('in-unseen-hero', inHero);
-          if (!isDiving) {
-            if (!inHero && !isSubmerged) {
-              applySubmergedAudio(true, false);
-            } else if (inHero && isSubmerged) {
-              applySubmergedAudio(false, false);
-            }
+      // Subtle 3D liquid floating hover tilt on project & reel cards inside portfolio
+      if (!prefersReduced) {
+        document.addEventListener('pointermove', e => {
+          const card = e.target.closest && e.target.closest('.project-card, .reel-card');
+          if (!card || inHeroMode) return;
+          const r = card.getBoundingClientRect();
+          const px = (e.clientX - r.left) / Math.max(1, r.width) - 0.5;
+          const py = (e.clientY - r.top) / Math.max(1, r.height) - 0.5;
+          const ry = px * 11;
+          const rx = -py * 9;
+          card.style.transform = `perspective(900px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(-6px) scale(1.02)`;
+        }, { passive: true });
+
+        document.addEventListener('pointerout', e => {
+          const card = e.target.closest && e.target.closest('.project-card, .reel-card');
+          if (card && !card.contains(e.relatedTarget)) {
+            card.style.transform = '';
           }
-        });
-      }, { threshold: [0, 0.35, 0.7] });
-
-      heroObserver.observe(hero);
+        }, { passive: true });
+      }
 
       resize();
       window.addEventListener('resize', resize, { passive: true });
