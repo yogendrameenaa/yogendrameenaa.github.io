@@ -3303,10 +3303,10 @@ STRIKES: ONE</pre>
         </div>
       </div>
 
-      <!-- Optional Muted-by-Default Matchstick Strike & Crackle SFX Toggle -->
-      <button class="ms-sound-btn" id="msSoundBtn" type="button" aria-pressed="false" title="Toggle matchstick strike &amp; fire crackle SFX">
+      <!-- Matchstick Strike & Crackle SFX Toggle (On by default; click to mute) -->
+      <button class="ms-sound-btn is-on" id="msSoundBtn" type="button" aria-pressed="true" title="Mute or unmute matchstick strike &amp; fire crackle SFX">
         <span class="ms-sound-dot" aria-hidden="true"></span>
-        <span id="msSoundLabel">Match SFX: Off</span>
+        <span id="msSoundLabel">Match SFX: On</span>
       </button>
 
       <div class="ms-scroll-hint" id="msScrollHint">Scroll to strike ↓</div>
@@ -4909,12 +4909,22 @@ STRIKES: ONE</pre>
       let lastSectionVisible = false;
       let prevStrikeCrossed = false;
       let prevFlareCrossed = false;
+      let lastStrikeAt = 0;
+      let lastFlareAt = 0;
 
-      // Optional Muted-by-Default Matchstick Web Audio Synthesizer
-      let msAudioOn = false;
+      // Matchstick Web Audio Synthesizer — ON by default (user can click pill to mute)
+      let msAudioOn = true;
       let msCtx = null;
       let msCrackleNode = null;
       let msCrackleGain = null;
+      let msUnlocked = false;
+
+      function updateMsSoundUI() {
+        if (!soundBtn) return;
+        soundBtn.classList.toggle('is-on', msAudioOn);
+        soundBtn.setAttribute('aria-pressed', String(msAudioOn));
+        if (soundLabel) soundLabel.textContent = msAudioOn ? 'Match SFX: On' : 'Match SFX: Off';
+      }
 
       function ensureMsAudio() {
         if (!msCtx) {
@@ -4922,12 +4932,47 @@ STRIKES: ONE</pre>
           if (!Ctx) return false;
           msCtx = new Ctx();
         }
-        if (msCtx.state === 'suspended') msCtx.resume().catch(() => {});
+        if (msCtx.state === 'suspended') {
+          msCtx.resume().catch(() => {});
+        }
         return true;
       }
 
+      function unlockMsAudioOnGesture(e) {
+        if (!msAudioOn) return;
+        if (e && e.target && e.target.closest && e.target.closest('#msSoundBtn')) return;
+        if (!ensureMsAudio() || !msCtx) return;
+        if (msCtx.state === 'running') {
+          msUnlocked = true;
+          removeMsUnlockListeners();
+        } else {
+          msCtx.resume().then(() => {
+            if (msCtx && msCtx.state === 'running') {
+              msUnlocked = true;
+              removeMsUnlockListeners();
+            }
+          }).catch(() => {});
+        }
+      }
+
+      function removeMsUnlockListeners() {
+        document.removeEventListener('pointerdown', unlockMsAudioOnGesture, true);
+        document.removeEventListener('click', unlockMsAudioOnGesture, true);
+        document.removeEventListener('touchstart', unlockMsAudioOnGesture, true);
+        document.removeEventListener('keydown', unlockMsAudioOnGesture, true);
+      }
+
+      document.addEventListener('pointerdown', unlockMsAudioOnGesture, { passive: true, capture: true });
+      document.addEventListener('click', unlockMsAudioOnGesture, { passive: true, capture: true });
+      document.addEventListener('touchstart', unlockMsAudioOnGesture, { passive: true, capture: true });
+      document.addEventListener('keydown', unlockMsAudioOnGesture, { passive: true, capture: true });
+
       function playStrikeRasp() {
         if (!msAudioOn || !ensureMsAudio()) return;
+        const nowMs = performance.now();
+        if (nowMs - lastStrikeAt < 500) return;
+        lastStrikeAt = nowMs;
+
         const now = msCtx.currentTime;
         const dur = 0.28;
         const buf = msCtx.createBuffer(1, Math.floor(msCtx.sampleRate * dur), msCtx.sampleRate);
@@ -4947,7 +4992,7 @@ STRIKES: ONE</pre>
 
         const g = msCtx.createGain();
         g.gain.setValueAtTime(0.001, now);
-        g.gain.exponentialRampToValueAtTime(0.22, now + 0.04);
+        g.gain.exponentialRampToValueAtTime(0.28, now + 0.04);
         g.gain.exponentialRampToValueAtTime(0.001, now + dur);
 
         src.connect(bp);
@@ -4958,6 +5003,10 @@ STRIKES: ONE</pre>
 
       function playFlareWhoosh() {
         if (!msAudioOn || !ensureMsAudio()) return;
+        const nowMs = performance.now();
+        if (nowMs - lastFlareAt < 550) return;
+        lastFlareAt = nowMs;
+
         const now = msCtx.currentTime;
         const dur = 0.65;
         const buf = msCtx.createBuffer(1, Math.floor(msCtx.sampleRate * dur), msCtx.sampleRate);
@@ -4974,7 +5023,7 @@ STRIKES: ONE</pre>
 
         const g = msCtx.createGain();
         g.gain.setValueAtTime(0.001, now);
-        g.gain.exponentialRampToValueAtTime(0.24, now + 0.1);
+        g.gain.exponentialRampToValueAtTime(0.30, now + 0.1);
         g.gain.exponentialRampToValueAtTime(0.001, now + dur);
 
         src.connect(lp);
@@ -4995,8 +5044,8 @@ STRIKES: ONE</pre>
           const buf = msCtx.createBuffer(1, len, sr);
           const d = buf.getChannelData(0);
           for (let i = 0; i < len; i++) {
-            let v = (Math.random() * 2 - 1) * 0.028;
-            if (Math.random() < 0.0014) v += (Math.random() * 2 - 1) * (0.28 + Math.random() * 0.35);
+            let v = (Math.random() * 2 - 1) * 0.032;
+            if (Math.random() < 0.0014) v += (Math.random() * 2 - 1) * (0.30 + Math.random() * 0.36);
             d[i] = v;
           }
           msCrackleNode = msCtx.createBufferSource();
@@ -5019,15 +5068,19 @@ STRIKES: ONE</pre>
         msCrackleGain.gain.setTargetAtTime(level, msCtx.currentTime, 0.3);
       }
 
+      updateMsSoundUI();
+
       if (soundBtn) {
         soundBtn.addEventListener('click', () => {
           msAudioOn = !msAudioOn;
-          soundBtn.classList.toggle('is-on', msAudioOn);
-          soundBtn.setAttribute('aria-pressed', String(msAudioOn));
-          if (soundLabel) soundLabel.textContent = msAudioOn ? 'Match SFX: On' : 'Match SFX: Off';
+          updateMsSoundUI();
           if (msAudioOn) {
             ensureMsAudio();
-            if (curP >= 0.56) playFlareWhoosh();
+            if (curP >= 0.55) {
+              playFlareWhoosh();
+            } else if (curP >= 0.20) {
+              playStrikeRasp();
+            }
           } else {
             setCrackleLevel(0);
           }
@@ -5270,7 +5323,7 @@ STRIKES: ONE</pre>
         if (msAudioOn) {
           if (curP >= 0.205 && !prevStrikeCrossed) playStrikeRasp();
           if (curP >= 0.55 && !prevFlareCrossed) playFlareWhoosh();
-          setCrackleLevel(curP >= 0.58 ? clamp((curP - 0.56) * 0.16, 0.015, 0.08) : 0);
+          setCrackleLevel(curP >= 0.58 ? clamp((curP - 0.56) * 0.22, 0.025, 0.095) : 0);
         }
         prevStrikeCrossed = curP >= 0.205;
         prevFlareCrossed = curP >= 0.55;
