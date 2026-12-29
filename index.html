@@ -2755,6 +2755,900 @@
       position: relative;
       z-index: 1;
     }
+    /* ============================================
+       ARCHIVE FOLDER & BINDER CLIP SHOWCASE (Strictly Scoped)
+       GPU-only transform + opacity transitions for locked 60fps
+       ============================================ */
+    section.af-section {
+      position: relative;
+      z-index: 2;
+      padding: clamp(5rem, 9vh, 7.5rem) 0 clamp(5.5rem, 10vh, 8rem);
+      overflow-x: clip;
+    }
+
+    .af-stage-shell {
+      position: relative;
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0 1.5rem;
+    }
+
+    .af-header {
+      text-align: center;
+      margin-bottom: clamp(2.4rem, 5vh, 3.8rem);
+    }
+
+    .af-eyebrow {
+      display: inline-block;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: rgba(23, 22, 20, 0.56);
+      margin-bottom: 0.75rem;
+    }
+
+    .af-title {
+      font-family: 'Instrument Serif', serif;
+      font-size: clamp(2.2rem, 4.4vw, 3.5rem);
+      font-weight: 400;
+      line-height: 1.06;
+      letter-spacing: -0.02em;
+      color: #171614;
+      margin: 0;
+    }
+
+    .af-title em {
+      font-style: italic;
+      color: #0f4c3a;
+    }
+
+    /* Outer arena containing < arrow, physical folder stage, > arrow */
+    .af-arena {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: clamp(510px, 64vh, 610px);
+    }
+
+    .af-nav-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%) translate3d(0, 0, 0);
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      border: 1px solid rgba(23, 22, 20, 0.16);
+      background: rgba(255, 253, 249, 0.86);
+      color: #171614;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 25;
+      box-shadow: 0 10px 26px rgba(20, 26, 28, 0.08);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), background 0.22s ease, color 0.22s ease, border-color 0.22s ease;
+    }
+
+    .af-nav-btn:hover {
+      background: #171614;
+      color: #fffdf9;
+      border-color: #171614;
+      transform: translateY(-50%) scale(1.06);
+    }
+
+    .af-nav-btn.prev { left: 0.75rem; }
+    .af-nav-btn.next { right: 0.75rem; }
+
+    /* Center physical folder workspace */
+    .af-workspace {
+      position: relative;
+      width: 100%;
+      max-width: 980px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      perspective: 1700px;
+      transition: opacity 0.24s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform, opacity;
+    }
+
+    .af-workspace.is-switching-left {
+      opacity: 0;
+      transform: translate3d(-28px, 0, 0);
+    }
+
+    .af-workspace.is-switching-right {
+      opacity: 0;
+      transform: translate3d(28px, 0, 0);
+    }
+
+    /* Core Physical Folder Object */
+    .af-folder {
+      position: relative;
+      width: clamp(310px, 38vw, 412px);
+      height: clamp(410px, 50vw, 504px);
+      max-height: 510px;
+      transform-style: preserve-3d;
+      cursor: pointer;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+
+    .af-folder:hover:not(.is-open) {
+      transform: translate3d(0, -6px, 0) rotate(-0.4deg);
+    }
+
+    .af-folder.is-open {
+      cursor: default;
+    }
+
+    /* Back frosted folder spine plate */
+    .af-back-plate {
+      position: absolute;
+      inset: 0;
+      border-radius: 10px 18px 18px 10px;
+      background: linear-gradient(145deg, #c6dfe4 0%, #a5c9d2 55%, #8cb7c2 100%);
+      box-shadow:
+        0 30px 64px rgba(18, 42, 48, 0.2),
+        0 8px 18px rgba(18, 42, 48, 0.12);
+      transform: translate3d(0, 0, -2px);
+    }
+
+    /* Subtle frosted side index tab sticking out on right */
+    .af-side-tab {
+      position: absolute;
+      top: 42px;
+      right: -18px;
+      width: 24px;
+      height: 112px;
+      border-radius: 0 10px 10px 0;
+      background: linear-gradient(180deg, rgba(168, 206, 214, 0.85), rgba(124, 174, 186, 0.92));
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      border-left: none;
+      box-shadow: 6px 6px 14px rgba(18, 42, 48, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .af-side-tab span {
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.56rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      color: rgba(16, 46, 54, 0.72);
+    }
+
+    /* Crisp white inner paper sheets stacked slightly offset */
+    .af-sheet {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 12px;
+      bottom: 10px;
+      border-radius: 6px 10px 10px 6px;
+      background: #fffefa;
+      border: 1px solid rgba(22, 34, 38, 0.08);
+      box-shadow: 0 4px 12px rgba(18, 36, 42, 0.08);
+      pointer-events: none;
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
+    }
+
+    .af-sheet-1 { transform: translate3d(5px, 2px, 0) rotate(0.9deg); background: #f8f7f2; }
+    .af-sheet-2 { transform: translate3d(2px, -1px, 0) rotate(-0.6deg); background: #fcfbf7; }
+    .af-sheet-3 { transform: translate3d(0, 0, 0); }
+
+    .af-folder.is-open .af-sheet-1 { transform: translate3d(-12px, 4px, 0) rotate(-2.2deg); }
+    .af-folder.is-open .af-sheet-2 { transform: translate3d(8px, 6px, 0) rotate(1.6deg); }
+
+    /* Translucent Frosted Teal/Blue Plastic Front Cover (flips open left on rotateY) */
+    .af-cover {
+      position: absolute;
+      inset: 0;
+      border-radius: 8px 18px 18px 8px;
+      transform-origin: 0% 50%;
+      transform: rotateY(0deg);
+      transform-style: preserve-3d;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      z-index: 6;
+      padding: clamp(1.6rem, 3vw, 2.3rem);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background:
+        linear-gradient(135deg, rgba(164, 214, 224, 0.56) 0%, rgba(102, 166, 180, 0.46) 46%, rgba(62, 126, 142, 0.54) 100%);
+      backdrop-filter: blur(13px) saturate(1.22);
+      -webkit-backdrop-filter: blur(13px) saturate(1.22);
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.85),
+        inset 12px 0 28px rgba(255, 255, 255, 0.24),
+        inset -10px -12px 26px rgba(18, 56, 66, 0.16),
+        0 18px 36px rgba(18, 42, 48, 0.16);
+      transition: transform 0.78s cubic-bezier(0.22, 1.05, 0.36, 1) 0.13s, opacity 0.45s ease 0.25s;
+      will-change: transform, opacity;
+      overflow: hidden;
+    }
+
+    /* Fine embossed frosted plastic grain overlay (static inline SVG data URI — 0 runtime cost) */
+    .af-cover::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.22;
+      mix-blend-mode: overlay;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    /* Subtle plastic spine crease + diagonal glossy reflection sheen */
+    .af-cover::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        linear-gradient(90deg, rgba(255,255,255,0.45) 0%, rgba(16,44,52,0.12) 4%, rgba(255,255,255,0.22) 6%, transparent 11%),
+        linear-gradient(122deg, rgba(255,255,255,0.34) 0%, transparent 32%, transparent 68%, rgba(255,255,255,0.16) 100%);
+    }
+
+    .af-folder.is-open .af-cover {
+      transform: rotateY(-158deg);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.78s cubic-bezier(0.22, 1.04, 0.36, 1) 0.14s, opacity 0.35s ease 0.48s;
+    }
+
+    .af-cover-top,
+    .af-cover-mid,
+    .af-cover-bot {
+      position: relative;
+      z-index: 2;
+    }
+
+    .af-cover-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .af-file-num {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      color: #0e2d35;
+      padding: 0.28rem 0.62rem;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.56);
+      border: 1px solid rgba(14, 45, 53, 0.12);
+    }
+
+    .af-item-count {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.66rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: rgba(14, 45, 53, 0.78);
+    }
+
+    .af-cover-mid {
+      margin: auto 0;
+      padding-top: 1.5rem;
+    }
+
+    .af-folder-name {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: clamp(1.75rem, 2.7vw, 2.35rem);
+      font-weight: 700;
+      line-height: 1.04;
+      letter-spacing: -0.03em;
+      color: #0c262d;
+      margin: 0 0 0.75rem;
+      text-wrap: balance;
+    }
+
+    .af-folder-sub {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 500;
+      line-height: 1.45;
+      color: rgba(12, 38, 45, 0.82);
+      margin: 0;
+      max-width: 28ch;
+    }
+
+    .af-cover-bot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid rgba(14, 45, 53, 0.16);
+      padding-top: 0.85rem;
+    }
+
+    .af-care-tag {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.64rem;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      color: rgba(14, 45, 53, 0.72);
+    }
+
+    .af-stamp-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #0f4c3a;
+      opacity: 0.7;
+    }
+
+    /* Silver Paper Clip hooked onto top-left edge */
+    .af-paper-clip {
+      position: absolute;
+      top: -20px;
+      left: 11px;
+      width: 24px;
+      height: 62px;
+      z-index: 8;
+      pointer-events: none;
+      filter: drop-shadow(2px 4px 5px rgba(16, 36, 42, 0.25));
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+    }
+
+    .af-folder.is-open .af-paper-clip {
+      transform: translate3d(-18px, -16px, 0) rotate(-14deg);
+      opacity: 0.35;
+    }
+
+    /* Realistic Black Steel Binder Clip clamped onto right edge */
+    .af-binder-clip {
+      position: absolute;
+      top: 50%;
+      right: -28px;
+      width: 86px;
+      height: 82px;
+      margin-top: -41px;
+      z-index: 12;
+      pointer-events: none;
+      filter: drop-shadow(4px 10px 14px rgba(12, 20, 22, 0.34));
+      transform: translate3d(0, 0, 12px) rotate(0deg);
+      transition: transform 0.62s cubic-bezier(0.34, 1.28, 0.54, 1);
+      will-change: transform;
+    }
+
+    /* Detached binder clip glides cleanly to bottom-right outside the folder when opened */
+    .af-folder.is-open .af-binder-clip {
+      transform: translate3d(240px, 198px, 12px) rotate(24deg) scale(0.92);
+    }
+
+    /* Fanned-Out Polaroid Stage inside the open folder (max 4 items at once!) */
+    .af-open-stage {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      opacity: 0;
+      transform: scale(0.9) translate3d(0, 12px, 0);
+      transition: opacity 0.42s ease 0.22s, transform 0.62s cubic-bezier(0.22, 1.12, 0.36, 1) 0.2s;
+      z-index: 14;
+      will-change: transform, opacity;
+    }
+
+    .af-arena.is-open .af-open-stage {
+      opacity: 1;
+      transform: scale(1) translate3d(0, 0, 0);
+      pointer-events: auto;
+    }
+
+    .af-polaroid-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(0.75rem, 1.8vw, 1.35rem);
+      width: 100%;
+      max-width: 960px;
+      padding: 1rem 0.5rem;
+    }
+
+    .af-polaroid {
+      position: relative;
+      flex: 0 1 218px;
+      min-width: 180px;
+      background: #fffdf9;
+      border-radius: 6px;
+      padding: 10px 10px 14px;
+      box-shadow:
+        0 18px 36px rgba(18, 28, 32, 0.16),
+        0 3px 8px rgba(18, 28, 32, 0.08);
+      border: 1px solid rgba(20, 22, 24, 0.08);
+      cursor: pointer;
+      transform: translate3d(0, 0, 0) rotate(var(--af-tilt, 0deg)) scale(1);
+      transition:
+        transform 0.36s cubic-bezier(0.22, 1.2, 0.36, 1),
+        box-shadow 0.32s ease;
+      will-change: transform;
+      text-align: left;
+    }
+
+    .af-polaroid:nth-child(1) { --af-tilt: -2deg; }
+    .af-polaroid:nth-child(2) { --af-tilt: 1.5deg; }
+    .af-polaroid:nth-child(3) { --af-tilt: -1deg; }
+    .af-polaroid:nth-child(4) { --af-tilt: 2deg; }
+
+    .af-polaroid:hover {
+      transform: translate3d(0, -10px, 0) rotate(0deg) scale(1.04);
+      box-shadow:
+        0 28px 54px rgba(16, 26, 30, 0.24),
+        0 6px 16px rgba(16, 26, 30, 0.1);
+      z-index: 10;
+    }
+
+    .af-pol-media {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      border-radius: 3px;
+      overflow: hidden;
+      background: #e9e6de;
+    }
+
+    .af-pol-media.is-square {
+      aspect-ratio: 1 / 1;
+    }
+
+    .af-pol-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      user-select: none;
+    }
+
+    .af-play-badge {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(to top, rgba(12, 16, 18, 0.36), rgba(12, 16, 18, 0.08));
+      pointer-events: none;
+    }
+
+    .af-play-badge span {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: rgba(255, 253, 249, 0.92);
+      color: #171614;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+      padding-left: 2px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+      transition: transform 0.25s ease;
+    }
+
+    .af-polaroid:hover .af-play-badge span {
+      transform: scale(1.1);
+    }
+
+    .af-pol-meta {
+      padding-top: 0.68rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.16rem;
+    }
+
+    .af-pol-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.4rem;
+    }
+
+    .af-pol-title {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #171614;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .af-pol-idx {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: #0f4c3a;
+      flex-shrink: 0;
+    }
+
+    .af-pol-sub {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.72rem;
+      color: rgba(23, 22, 20, 0.62);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Clean empty-folder Polaroid slot when no uploads have been added yet */
+    .af-empty-card {
+      max-width: 340px;
+      width: 100%;
+      background: rgba(255, 253, 249, 0.94);
+      border: 1.5px dashed rgba(15, 76, 58, 0.34);
+      border-radius: 10px;
+      padding: 2.1rem 1.75rem;
+      text-align: center;
+      box-shadow: 0 18px 36px rgba(18, 36, 42, 0.12);
+    }
+
+    .af-empty-card strong {
+      display: block;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 1.05rem;
+      color: #171614;
+      margin-bottom: 0.45rem;
+    }
+
+    .af-empty-card p {
+      margin: 0;
+      font-size: 0.84rem;
+      line-height: 1.5;
+      color: rgba(23, 22, 20, 0.68);
+    }
+
+    .af-empty-card code {
+      display: inline-block;
+      margin-top: 0.65rem;
+      padding: 0.24rem 0.56rem;
+      border-radius: 4px;
+      background: rgba(15, 76, 58, 0.08);
+      font-size: 0.74rem;
+      color: #0f4c3a;
+    }
+
+    /* Inner pagination controls when folder has > 4 items */
+    .af-pagination {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      margin-top: 0.95rem;
+      padding: 0.42rem 0.85rem;
+      border-radius: 999px;
+      background: rgba(255, 253, 249, 0.9);
+      border: 1px solid rgba(23, 22, 20, 0.12);
+      box-shadow: 0 8px 20px rgba(18, 28, 32, 0.1);
+    }
+
+    .af-pagination[hidden] {
+      display: none !important;
+    }
+
+    .af-page-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1px solid rgba(23, 22, 20, 0.15);
+      background: #fffdf9;
+      color: #171614;
+      font-size: 0.85rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .af-page-btn:hover:not(:disabled) {
+      background: #171614;
+      color: #fffdf9;
+    }
+
+    .af-page-btn:disabled {
+      opacity: 0.32;
+      cursor: not-allowed;
+    }
+
+    .af-page-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.38rem;
+    }
+
+    .af-page-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      border: none;
+      padding: 0;
+      background: rgba(23, 22, 20, 0.22);
+      cursor: pointer;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .af-page-dot.is-active {
+      background: #0f4c3a;
+      transform: scale(1.28);
+    }
+
+    .af-page-counter {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: rgba(23, 22, 20, 0.72);
+      min-width: 44px;
+      text-align: center;
+    }
+
+    /* Bottom controls: • OPEN FILE / • CLOSE FILE + Folder Pills */
+    .af-controls {
+      margin-top: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .af-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      padding: 0.72rem 1.55rem;
+      border-radius: 999px;
+      border: 1px solid rgba(23, 22, 20, 0.18);
+      background: #171614;
+      color: #fffdf9;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 12px 26px rgba(18, 28, 32, 0.14);
+      transition: transform 0.24s ease, background 0.22s ease, color 0.22s ease;
+    }
+
+    .af-toggle-btn:hover {
+      transform: translateY(-2px);
+      background: #0f4c3a;
+      border-color: #0f4c3a;
+    }
+
+    .af-toggle-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #8fd3dc;
+    }
+
+    .af-toggle-btn.is-open .af-toggle-dot {
+      background: #ffb347;
+    }
+
+    .af-folder-pills {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 0.42rem;
+    }
+
+    .af-folder-pill {
+      padding: 0.34rem 0.78rem;
+      border-radius: 999px;
+      border: 1px solid rgba(23, 22, 20, 0.12);
+      background: rgba(255, 253, 249, 0.65);
+      color: rgba(23, 22, 20, 0.68);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.66rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .af-folder-pill:hover {
+      border-color: rgba(15, 76, 58, 0.4);
+      color: #171614;
+    }
+
+    .af-folder-pill.is-active {
+      background: #e2f0f2;
+      border-color: rgba(15, 76, 58, 0.42);
+      color: #0c262d;
+    }
+
+    /* Full-Screen Minimal Lightbox Modal for Photos & Videos/Shorts */
+    .af-lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 10020;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      background: rgba(12, 14, 16, 0.9);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.26s ease;
+    }
+
+    .af-lightbox.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .af-lb-shell {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.9rem;
+      max-width: min(94vw, 1080px);
+      max-height: 92vh;
+      width: 100%;
+    }
+
+    .af-lb-topbar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      color: #f6f3ee;
+    }
+
+    .af-lb-info strong {
+      display: block;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .af-lb-info span {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.68rem;
+      letter-spacing: 0.08em;
+      color: rgba(246, 243, 238, 0.68);
+      text-transform: uppercase;
+    }
+
+    .af-lb-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .af-lb-btn {
+      padding: 0.44rem 0.9rem;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.1);
+      color: #f6f3ee;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .af-lb-btn:hover {
+      background: #f6f3ee;
+      color: #171614;
+    }
+
+    .af-lb-media {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      max-height: 76vh;
+      border-radius: 12px;
+      overflow: auto;
+      background: #090a0b;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+    }
+
+    .af-lb-frame-wrap {
+      position: relative;
+      width: min(90vw, 410px);
+      aspect-ratio: 9 / 16;
+      max-height: 75vh;
+      background: #000;
+    }
+
+    .af-lb-frame-wrap.is-landscape {
+      width: min(90vw, 960px);
+      aspect-ratio: 16 / 9;
+    }
+
+    .af-lb-frame-wrap iframe,
+    .af-lb-frame-wrap video {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+
+    .af-lb-img {
+      max-width: 100%;
+      max-height: 75vh;
+      object-fit: contain;
+      display: block;
+      cursor: zoom-in;
+      transform-origin: center center;
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+
+    .af-lb-img.is-zoomed {
+      transform: scale(1.75);
+      cursor: zoom-out;
+    }
+
+    @media (max-width: 860px) {
+      .af-nav-btn {
+        width: 40px;
+        height: 40px;
+        top: 42%;
+      }
+      .af-nav-btn.prev { left: 0.2rem; }
+      .af-nav-btn.next { right: 0.2rem; }
+
+      .af-arena.is-open {
+        min-height: 460px;
+      }
+
+      .af-folder.is-open .af-binder-clip {
+        transform: translate3d(52px, 198px, 12px) rotate(24deg) scale(0.76);
+      }
+
+      .af-polaroid-row {
+        justify-content: flex-start;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        -webkit-overflow-scrolling: touch;
+        padding: 1.25rem 0.75rem 1.4rem;
+        gap: 0.9rem;
+      }
+
+      .af-polaroid {
+        flex: 0 0 72vw;
+        max-width: 248px;
+        scroll-snap-align: center;
+      }
+
+      .af-binder-clip {
+        width: 68px;
+        height: 64px;
+        right: -20px;
+        margin-top: -32px;
+      }
+    }
 </style>
 </head>
 <body class="view-hero">
@@ -3039,6 +3933,127 @@
   </div>
 </section>
   </div><!-- /#projectsPathWrap -->
+
+  <!-- Archive Folder & Binder Clip Showcase -->
+  <section class="af-section" id="archiveShowcase" aria-label="Studio Archive Folders">
+    <div class="af-stage-shell">
+      <div class="af-header">
+        <span class="af-eyebrow">Studio Archive · Files 01 — 05</span>
+        <h2 class="af-title">Tactile <em>folder</em> showcase.</h2>
+      </div>
+
+      <div class="af-arena" id="afArena">
+        <button class="af-nav-btn prev" id="afPrevBtn" type="button" aria-label="Previous folder">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M15 18l-6-6 6-6" />
+          </svg>
+        </button>
+
+        <div class="af-workspace" id="afWorkspace">
+          <!-- Physical Frosted Translucent Folder -->
+          <div class="af-folder" id="afFolder" role="button" tabindex="0" aria-expanded="false" aria-label="Open archive folder">
+            <div class="af-back-plate">
+              <div class="af-side-tab"><span id="afTabText">FILE 01</span></div>
+            </div>
+
+            <!-- Crisp white inner sheets -->
+            <div class="af-sheet af-sheet-1" aria-hidden="true"></div>
+            <div class="af-sheet af-sheet-2" aria-hidden="true"></div>
+            <div class="af-sheet af-sheet-3" aria-hidden="true"></div>
+
+            <!-- Metallic Silver Paper Clip (top-left edge) -->
+            <svg class="af-paper-clip" viewBox="0 0 36 92" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <defs>
+                <linearGradient id="afSilver" x1="0" y1="0" x2="36" y2="92" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#F7FAFC" />
+                  <stop offset="35%" stop-color="#B6C0C7" />
+                  <stop offset="65%" stop-color="#EEF3F6" />
+                  <stop offset="100%" stop-color="#6F7A82" />
+                </linearGradient>
+              </defs>
+              <path d="M24 24 V66 C24 76 12 76 12 66 V18 C12 9 29 9 29 18 V74 C29 85 7 85 7 74 V26" stroke="url(#afSilver)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M23 24 V66 C23 74.5 13 74.5 13 66 V18 C13 10.5 28 10.5 28 18 V74 C28 83.5 8 83.5 8 74 V26" stroke="rgba(255,255,255,0.65)" stroke-width="0.9" stroke-linecap="round" />
+            </svg>
+
+            <!-- Frosted Translucent Teal/Blue Plastic Front Cover -->
+            <div class="af-cover">
+              <div class="af-cover-top">
+                <span class="af-file-num" id="afFileNum">FILE 01</span>
+                <span class="af-item-count" id="afItemCount">0 ITEMS</span>
+              </div>
+
+              <div class="af-cover-mid">
+                <h3 class="af-folder-name" id="afFolderName">Reels</h3>
+                <p class="af-folder-sub" id="afFolderSub">Shot &amp; Edited Reels · Freelance &amp; Office Work</p>
+              </div>
+
+              <div class="af-cover-bot">
+                <span class="af-care-tag">HANDLE WITH CARE</span>
+                <span class="af-stamp-dot" aria-hidden="true"></span>
+              </div>
+            </div>
+
+            <!-- Realistic Black Steel Binder Clip (clamped onto right edge; slides down-right on open!) -->
+            <svg class="af-binder-clip" viewBox="0 0 110 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <defs>
+                <linearGradient id="afClipBody" x1="16" y1="20" x2="72" y2="82" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#3B3E42" />
+                  <stop offset="28%" stop-color="#191B1E" />
+                  <stop offset="72%" stop-color="#0D0E10" />
+                  <stop offset="100%" stop-color="#2D3035" />
+                </linearGradient>
+                <linearGradient id="afClipWire" x1="58" y1="10" x2="104" y2="90" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#F1F4F7" />
+                  <stop offset="40%" stop-color="#9BA4AC" />
+                  <stop offset="70%" stop-color="#E7EDF1" />
+                  <stop offset="100%" stop-color="#5E676E" />
+                </linearGradient>
+              </defs>
+              <!-- Twin chrome wire levers extending right -->
+              <path d="M46 38 L86 24 C95 21 101 30 96 39 C92 46 84 44 76 41 L52 38" stroke="url(#afClipWire)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M46 62 L86 76 C95 79 101 70 96 61 C92 54 84 56 76 59 L52 62" stroke="url(#afClipWire)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" />
+              <!-- Matte black steel triangular body -->
+              <path d="M10 34 C10 28 14 24 20 23 L52 20 C56 20 60 23 60 28 L60 72 C60 77 56 80 52 80 L20 77 C14 76 10 72 10 66 Z" fill="url(#afClipBody)" />
+              <!-- Crisp folded metal side lip -->
+              <path d="M10 34 C14 31 19 31 23 32 L23 68 C19 69 14 69 10 66 Z" fill="#2A2D31" />
+              <!-- Subtle specular highlight ridge -->
+              <path d="M24 27 L54 25" stroke="rgba(255,255,255,0.28)" stroke-width="1.4" stroke-linecap="round" />
+              <path d="M24 73 L54 75" stroke="rgba(255,255,255,0.16)" stroke-width="1.1" stroke-linecap="round" />
+              <!-- Silver pin barrels holding wire handles -->
+              <rect x="46" y="33" width="12" height="7" rx="3.5" fill="url(#afClipWire)" />
+              <rect x="46" y="60" width="12" height="7" rx="3.5" fill="url(#afClipWire)" />
+            </svg>
+          </div>
+
+          <!-- Open Folder Interior: Fanned-out Polaroid Cards (max 4 visible per page!) -->
+          <div class="af-open-stage" id="afOpenStage" aria-hidden="true">
+            <div class="af-polaroid-row" id="afPolaroidRow"></div>
+            <div class="af-pagination" id="afPagination" hidden>
+              <button class="af-page-btn" id="afPagePrev" type="button" aria-label="Previous items">←</button>
+              <div class="af-page-dots" id="afPageDots"></div>
+              <span class="af-page-counter" id="afPageCounter">01 / 01</span>
+              <button class="af-page-btn" id="afPageNext" type="button" aria-label="Next items">→</button>
+            </div>
+          </div>
+        </div>
+
+        <button class="af-nav-btn next" id="afNextBtn" type="button" aria-label="Next folder">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 18l6-6-6-6" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="af-controls">
+        <button class="af-toggle-btn" id="afToggleBtn" type="button" aria-expanded="false">
+          <span class="af-toggle-dot" aria-hidden="true"></span>
+          <span id="afToggleLabel">OPEN FILE</span>
+        </button>
+
+        <div class="af-folder-pills" id="afFolderPills" role="tablist" aria-label="Select archive folder"></div>
+      </div>
+    </div>
+  </section>
 
   <!-- Camera Roll / Photos -->
   <section id="photos">
@@ -3353,6 +4368,25 @@ STRIKES: ONE</pre>
   </footer>
 
   </div><!-- /#portfolioWorld -->
+
+  <!-- Archive Folder Media Lightbox (loads videos/iframes ONLY when clicked!) -->
+  <div class="af-lightbox" id="afLightbox" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Media preview">
+    <div class="af-lb-shell">
+      <div class="af-lb-topbar">
+        <div class="af-lb-info">
+          <strong id="afLbTitle">Preview</strong>
+          <span id="afLbSub">ITEM 01</span>
+        </div>
+        <div class="af-lb-actions">
+          <button class="af-lb-btn" id="afLbPlayBtn" type="button" hidden>Pause</button>
+          <button class="af-lb-btn" id="afLbMuteBtn" type="button" hidden>Unmute</button>
+          <button class="af-lb-btn" id="afLbZoomBtn" type="button" hidden>Zoom +</button>
+          <button class="af-lb-btn" id="afLbCloseBtn" type="button" aria-label="Close preview">✕ Close</button>
+        </div>
+      </div>
+      <div class="af-lb-media" id="afLbMedia"></div>
+    </div>
+  </div>
 
   <!-- Video Lightbox Modal -->
   <div class="modal" id="videoModal" onclick="closeVideo(event)">
@@ -5622,6 +6656,555 @@ STRIKES: ONE</pre>
 
       rebuildPath();
       requestAnimationFrame(tick);
+    })();
+    // ============================================
+    // ARCHIVE FOLDER & BINDER CLIP SHOWCASE
+    // Naye photos/videos add karne ke liye sirf neeche FOLDERS array mein item copy-paste karo!
+    // Supported types:
+    //   - { type: 'youtube', youtubeId: 'VIDEO_ID', aspect: '9:16' | '16:9', title: '...', subtitle: '...' }
+    //   - { type: 'video', src: 'path/to/video.mp4', thumb: 'path/to/thumb.webp', title: '...', subtitle: '...' }
+    //   - { type: 'image', src: 'full-res-url', thumb: 'small-webp-url', title: '...', subtitle: '...' }
+    // ============================================
+    const FOLDERS = [
+      {
+        fileNumber: 'FILE 01',
+        title: 'Reels',
+        subtitle: 'Shot & Edited Reels · Freelance & Office Work',
+        mediaType: 'Vertical video reels',
+        fileMatch: ['reels'],
+        aspect: '9:16',
+        items: [
+          // Drop files named with "reels" here:
+          // { type: 'youtube', youtubeId: 'YOUR_ID', aspect: '9:16', title: 'Reel Title', subtitle: 'Role · Brand' }
+        ]
+      },
+      {
+        fileNumber: 'FILE 02',
+        title: 'Posts',
+        subtitle: 'Brand Social Media Photography & Edits · Office Work',
+        mediaType: 'Edited photos/posts',
+        fileMatch: ['post', 'posts'],
+        aspect: '4:5',
+        items: [
+          // Drop files named with "post" or "posts" here:
+          // { type: 'image', src: 'assets/post-01.jpg', thumb: 'assets/post-01.webp', title: 'Post Title', subtitle: 'Photography & Edit' }
+        ]
+      },
+      {
+        fileNumber: 'FILE 03',
+        title: 'Illustration',
+        subtitle: 'Custom Illustrations Brought to Life in Motion',
+        mediaType: 'Video (animated motion illustrations)',
+        fileMatch: ['illustration'],
+        aspect: '9:16',
+        items: [
+          { type: 'youtube', youtubeId: 'AqJD_RzuQII', aspect: '9:16', title: 'Illustration 1', subtitle: 'Animated Motion Illustration' },
+          { type: 'youtube', youtubeId: 'Pu-isveVeq0', aspect: '9:16', title: 'Illustration 2', subtitle: 'Animated Motion Illustration' },
+          { type: 'youtube', youtubeId: 'v337lHHs_g0', aspect: '9:16', title: 'Illustration 3', subtitle: 'Animated Motion Illustration' },
+          { type: 'youtube', youtubeId: 'QmrWPiKZPAw', aspect: '9:16', title: 'Illustration 4', subtitle: 'Animated Motion Illustration' },
+          { type: 'youtube', youtubeId: 'IKwiy1s1eNw', aspect: '9:16', title: 'Illustration 5', subtitle: 'Animated Motion Illustration' },
+          { type: 'youtube', youtubeId: 'Ym2VTNrHcWw', aspect: '9:16', title: 'Illustration 6', subtitle: 'Animated Motion Illustration' },
+          { type: 'youtube', youtubeId: 'z3B1C0kqMkc', aspect: '9:16', title: 'Illustration 7', subtitle: 'Animated Motion Illustration' },
+          { type: 'youtube', youtubeId: 'VX7GNnXi4Ok', aspect: '9:16', title: 'Illustration 8', subtitle: 'Animated Motion Illustration' },
+          { type: 'youtube', youtubeId: 'X0fYSP52sAw', aspect: '9:16', title: 'Illustration 9', subtitle: 'Animated Motion Illustration' },
+          { type: 'youtube', youtubeId: 'G86BA6eoUpE', aspect: '9:16', title: 'Illustration 10', subtitle: 'Animated Motion Illustration' }
+        ]
+      },
+      {
+        fileNumber: 'FILE 04',
+        title: 'Artificial Intelligence Project',
+        subtitle: 'AI via ChatGPT, Firefly, Gemini, ElevenLabs, Envato + Manual Pr/Ae Edit',
+        mediaType: 'AI-generated & manually edited videos',
+        fileMatch: ['ai video', 'ai'],
+        aspect: '9:16',
+        items: [
+          // Drop files named with "ai video" or "ai" here:
+          // { type: 'youtube', youtubeId: 'YOUR_ID', aspect: '16:9', title: 'AI Campaign Title', subtitle: 'AI + Pr/Ae Edit' }
+        ]
+      },
+      {
+        fileNumber: 'FILE 05',
+        title: 'Instagram Grid Plan',
+        subtitle: 'Planned Brand Feeds & Aesthetic Social Presence',
+        mediaType: 'Full Instagram grid mockups / images',
+        fileMatch: ['grid', 'instagram grid'],
+        aspect: '1:1',
+        items: [
+          {
+            type: 'image',
+            src: 'https://res.cloudinary.com/ytuhuwso/image/upload/f_auto,q_auto/IMG_7729_edited',
+            thumb: 'https://res.cloudinary.com/ytuhuwso/image/upload/f_auto,q_auto,w_720,c_limit/IMG_7729_edited',
+            title: 'Grid Plan 01',
+            subtitle: 'Curated Brand Feed Mockup'
+          },
+          {
+            type: 'image',
+            src: 'https://res.cloudinary.com/ytuhuwso/image/upload/f_auto,q_auto/IMG_7733_edited',
+            thumb: 'https://res.cloudinary.com/ytuhuwso/image/upload/f_auto,q_auto,w_720,c_limit/IMG_7733_edited',
+            title: 'Grid Plan 02',
+            subtitle: 'Curated Brand Feed Mockup'
+          },
+          {
+            type: 'image',
+            src: 'https://res.cloudinary.com/ytuhuwso/image/upload/f_auto,q_auto/IMG_7725_edited',
+            thumb: 'https://res.cloudinary.com/ytuhuwso/image/upload/f_auto,q_auto,w_720,c_limit/IMG_7725_edited',
+            title: 'Grid Plan 03',
+            subtitle: 'Curated Brand Feed Mockup'
+          }
+        ]
+      }
+    ];
+
+    (function initArchiveShowcase() {
+      const section = document.getElementById('archiveShowcase');
+      const arena = document.getElementById('afArena');
+      const workspace = document.getElementById('afWorkspace');
+      const folderEl = document.getElementById('afFolder');
+      const openStage = document.getElementById('afOpenStage');
+      const polaroidRow = document.getElementById('afPolaroidRow');
+      const pagination = document.getElementById('afPagination');
+      const pagePrev = document.getElementById('afPagePrev');
+      const pageNext = document.getElementById('afPageNext');
+      const pageDots = document.getElementById('afPageDots');
+      const pageCounter = document.getElementById('afPageCounter');
+
+      const tabText = document.getElementById('afTabText');
+      const fileNum = document.getElementById('afFileNum');
+      const itemCount = document.getElementById('afItemCount');
+      const folderName = document.getElementById('afFolderName');
+      const folderSub = document.getElementById('afFolderSub');
+
+      const prevBtn = document.getElementById('afPrevBtn');
+      const nextBtn = document.getElementById('afNextBtn');
+      const toggleBtn = document.getElementById('afToggleBtn');
+      const toggleLabel = document.getElementById('afToggleLabel');
+      const pillsWrap = document.getElementById('afFolderPills');
+
+      // Lightbox refs
+      const lightbox = document.getElementById('afLightbox');
+      const lbMedia = document.getElementById('afLbMedia');
+      const lbTitle = document.getElementById('afLbTitle');
+      const lbSub = document.getElementById('afLbSub');
+      const lbPlayBtn = document.getElementById('afLbPlayBtn');
+      const lbMuteBtn = document.getElementById('afLbMuteBtn');
+      const lbZoomBtn = document.getElementById('afLbZoomBtn');
+      const lbCloseBtn = document.getElementById('afLbCloseBtn');
+
+      if (!section || !arena || !folderEl || !polaroidRow) return;
+
+      const PER_PAGE = 4;
+      let activeIdx = 0;
+      let pageIdx = 0;
+      let isOpen = false;
+      let isSwitching = false;
+
+      // Lightbox runtime state
+      let lbType = null;
+      let lbYtIframe = null;
+      let lbVideoEl = null;
+      let lbImgEl = null;
+      let lbMuted = true;
+      let lbPlaying = true;
+      let lbZoomed = false;
+
+      const pad2 = n => String(n).padStart(2, '0');
+
+      function ytThumbWebp(id) {
+        return `https://i.ytimg.com/vi_webp/${id}/hqdefault.webp`;
+      }
+
+      function ytThumbFallback(id) {
+        return `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
+      }
+
+      function renderPills() {
+        if (!pillsWrap) return;
+        pillsWrap.innerHTML = '';
+        FOLDERS.forEach((f, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `af-folder-pill${idx === activeIdx ? ' is-active' : ''}`;
+          btn.setAttribute('role', 'tab');
+          btn.setAttribute('aria-selected', String(idx === activeIdx));
+          btn.textContent = `${f.fileNumber} · ${f.title.split(' ')[0]}`;
+          btn.addEventListener('click', () => switchFolder(idx, idx > activeIdx ? 1 : -1));
+          pillsWrap.appendChild(btn);
+        });
+      }
+
+      function updateFolderCover() {
+        const f = FOLDERS[activeIdx];
+        if (tabText) tabText.textContent = f.fileNumber;
+        if (fileNum) fileNum.textContent = f.fileNumber;
+        if (itemCount) {
+          const c = f.items.length;
+          itemCount.textContent = c === 0 ? 'EMPTY SLOT' : `${pad2(c)} ${c === 1 ? 'ITEM' : 'ITEMS'}`;
+        }
+        if (folderName) folderName.textContent = f.title;
+        if (folderSub) folderSub.textContent = f.subtitle;
+        renderPills();
+      }
+
+      function renderOpenItems(loadMediaNow) {
+        const f = FOLDERS[activeIdx];
+        const total = f.items.length;
+        const totalPages = Math.max(1, Math.ceil(total / PER_PAGE));
+        if (pageIdx >= totalPages) pageIdx = 0;
+
+        polaroidRow.innerHTML = '';
+
+        if (total === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'af-empty-card';
+          empty.innerHTML = `
+            <strong>${f.fileNumber} — ${f.title}</strong>
+            <p>${f.mediaType}. Ready for uploads — append items to <code>FOLDERS[${activeIdx}].items</code> anytime.</p>
+            <code>match: ${f.fileMatch.join(' / ')}</code>
+          `;
+          polaroidRow.appendChild(empty);
+          if (pagination) pagination.hidden = true;
+          return;
+        }
+
+        const start = pageIdx * PER_PAGE;
+        const slice = f.items.slice(start, start + PER_PAGE);
+
+        slice.forEach((item, localIdx) => {
+          const globalNum = start + localIdx + 1;
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = 'af-polaroid';
+          card.setAttribute('aria-label', `Open ${item.title}`);
+
+          const isVideo = item.type === 'youtube' || item.type === 'video';
+          const thumbUrl = item.type === 'youtube'
+            ? ytThumbWebp(item.youtubeId)
+            : (item.thumb || item.src);
+          const fallbackUrl = item.type === 'youtube'
+            ? ytThumbFallback(item.youtubeId)
+            : (item.src || '');
+
+          const mediaClass = `af-pol-media${f.aspect === '1:1' ? ' is-square' : ''}`;
+          card.innerHTML = `
+            <div class="${mediaClass}">
+              <img loading="lazy" decoding="async" alt="${item.title}" ${loadMediaNow ? `src="${thumbUrl}"` : `data-src="${thumbUrl}"`} data-fallback="${fallbackUrl}" />
+              ${isVideo ? '<div class="af-play-badge" aria-hidden="true"><span>▶</span></div>' : ''}
+            </div>
+            <div class="af-pol-meta">
+              <div class="af-pol-row">
+                <span class="af-pol-title">${item.title}</span>
+                <span class="af-pol-idx">ITEM ${pad2(globalNum)}</span>
+              </div>
+              <span class="af-pol-sub">${item.subtitle || f.mediaType}</span>
+            </div>
+          `;
+
+          const imgEl = card.querySelector('img');
+          if (imgEl && fallbackUrl) {
+            imgEl.addEventListener('error', () => {
+              if (imgEl.dataset.fallback && imgEl.src !== imgEl.dataset.fallback) {
+                imgEl.src = imgEl.dataset.fallback;
+              }
+            }, { once: true });
+          }
+
+          card.addEventListener('click', e => {
+            e.stopPropagation();
+            openLightbox(item, globalNum, f);
+          });
+          polaroidRow.appendChild(card);
+        });
+
+        // Pagination UI (only visible when folder holds > 4 items)
+        if (pagination) {
+          pagination.hidden = total <= PER_PAGE;
+          if (!pagination.hidden) {
+            if (pagePrev) pagePrev.disabled = pageIdx === 0;
+            if (pageNext) pageNext.disabled = pageIdx >= totalPages - 1;
+            if (pageCounter) pageCounter.textContent = `${pad2(pageIdx + 1)} / ${pad2(totalPages)}`;
+            if (pageDots) {
+              pageDots.innerHTML = '';
+              for (let p = 0; p < totalPages; p++) {
+                const dot = document.createElement('button');
+                dot.type = 'button';
+                dot.className = `af-page-dot${p === pageIdx ? ' is-active' : ''}`;
+                dot.setAttribute('aria-label', `Page ${p + 1}`);
+                dot.addEventListener('click', e => {
+                  e.stopPropagation();
+                  pageIdx = p;
+                  renderOpenItems(true);
+                });
+                pageDots.appendChild(dot);
+              }
+            }
+          }
+        }
+      }
+
+      function hydrateDeferredThumbs() {
+        polaroidRow.querySelectorAll('img[data-src]').forEach(img => {
+          img.src = img.dataset.src;
+          img.removeAttribute('data-src');
+        });
+      }
+
+      function setOpenState(open) {
+        if (open === isOpen) return;
+        isOpen = open;
+        arena.classList.toggle('is-open', open);
+        folderEl.classList.toggle('is-open', open);
+        folderEl.setAttribute('aria-expanded', String(open));
+        folderEl.setAttribute('aria-label', open ? 'Archive folder open' : 'Open archive folder');
+        if (openStage) openStage.setAttribute('aria-hidden', String(!open));
+        if (toggleBtn) {
+          toggleBtn.classList.toggle('is-open', open);
+          toggleBtn.setAttribute('aria-expanded', String(open));
+        }
+        if (toggleLabel) toggleLabel.textContent = open ? 'CLOSE FILE' : 'OPEN FILE';
+        if (open) {
+          // Only download thumbnails the moment the user actually opens this folder!
+          hydrateDeferredThumbs();
+        }
+      }
+
+      function switchFolder(nextIdx, dir = 1) {
+        const len = FOLDERS.length;
+        const target = ((nextIdx % len) + len) % len;
+        if (target === activeIdx || isSwitching) return;
+        isSwitching = true;
+
+        if (isOpen) setOpenState(false);
+
+        const outCls = dir >= 0 ? 'is-switching-left' : 'is-switching-right';
+        const inCls = dir >= 0 ? 'is-switching-right' : 'is-switching-left';
+        workspace.classList.add(outCls);
+
+        setTimeout(() => {
+          activeIdx = target;
+          pageIdx = 0;
+          updateFolderCover();
+          renderOpenItems(false);
+
+          workspace.classList.remove(outCls);
+          workspace.classList.add(inCls);
+          void workspace.offsetWidth;
+          workspace.classList.remove(inCls);
+
+          setTimeout(() => { isSwitching = false; }, 260);
+        }, 220);
+      }
+
+      // ---- Full-Screen Minimal Lightbox Controller ----
+      function ytCommand(func) {
+        if (!lbYtIframe || !lbYtIframe.contentWindow) return;
+        lbYtIframe.contentWindow.postMessage(
+          JSON.stringify({ event: 'command', func, args: '' }),
+          '*'
+        );
+      }
+
+      function updateLbButtons() {
+        const isVid = lbType === 'youtube' || lbType === 'video';
+        if (lbPlayBtn) {
+          lbPlayBtn.hidden = !isVid;
+          lbPlayBtn.textContent = lbPlaying ? 'Pause' : 'Play';
+        }
+        if (lbMuteBtn) {
+          lbMuteBtn.hidden = !isVid;
+          lbMuteBtn.textContent = lbMuted ? 'Unmute' : 'Mute';
+        }
+        if (lbZoomBtn) {
+          lbZoomBtn.hidden = lbType !== 'image';
+          lbZoomBtn.textContent = lbZoomed ? 'Reset 1×' : 'Zoom +';
+        }
+      }
+
+      function openLightbox(item, num, folder) {
+        if (!lightbox || !lbMedia) return;
+        lbMedia.innerHTML = '';
+        lbType = item.type;
+        lbYtIframe = null;
+        lbVideoEl = null;
+        lbImgEl = null;
+        lbMuted = true;
+        lbPlaying = true;
+        lbZoomed = false;
+
+        if (lbTitle) lbTitle.textContent = item.title;
+        if (lbSub) lbSub.textContent = `${folder.fileNumber} · ITEM ${pad2(num)} · ${item.subtitle || folder.title}`;
+
+        if (item.type === 'youtube') {
+          const wrap = document.createElement('div');
+          const isLandscape = item.aspect === '16:9';
+          wrap.className = `af-lb-frame-wrap${isLandscape ? ' is-landscape' : ''}`;
+          const iframe = document.createElement('iframe');
+          iframe.src = `https://www.youtube.com/embed/${item.youtubeId}?enablejsapi=1&autoplay=1&mute=1&playsinline=1&rel=0&modestbranding=1&loop=1&playlist=${item.youtubeId}`;
+          iframe.title = item.title;
+          iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+          iframe.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+          iframe.allowFullscreen = true;
+          wrap.appendChild(iframe);
+          lbMedia.appendChild(wrap);
+          lbYtIframe = iframe;
+        } else if (item.type === 'video') {
+          const wrap = document.createElement('div');
+          wrap.className = `af-lb-frame-wrap${item.aspect === '16:9' ? ' is-landscape' : ''}`;
+          const vid = document.createElement('video');
+          vid.src = item.src;
+          vid.autoplay = true;
+          vid.muted = true;
+          vid.loop = true;
+          vid.playsInline = true;
+          wrap.appendChild(vid);
+          lbMedia.appendChild(wrap);
+          lbVideoEl = vid;
+          vid.play().catch(() => {});
+        } else {
+          const img = document.createElement('img');
+          img.className = 'af-lb-img';
+          img.src = item.src;
+          img.alt = item.title;
+          img.decoding = 'async';
+          img.addEventListener('click', () => {
+            lbZoomed = !lbZoomed;
+            img.classList.toggle('is-zoomed', lbZoomed);
+            updateLbButtons();
+          });
+          lbMedia.appendChild(img);
+          lbImgEl = img;
+        }
+
+        updateLbButtons();
+        lightbox.classList.add('is-open');
+        lightbox.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function closeLightbox() {
+        if (!lightbox || !lightbox.classList.contains('is-open')) return;
+        lightbox.classList.remove('is-open');
+        lightbox.setAttribute('aria-hidden', 'true');
+        if (lbMedia) lbMedia.innerHTML = '';
+        if (!lbMuted && typeof resumeMusicAfterVideo === 'function') {
+          resumeMusicAfterVideo();
+        }
+        lbType = null;
+        lbYtIframe = null;
+        lbVideoEl = null;
+        lbImgEl = null;
+        document.body.style.overflow = '';
+      }
+
+      if (lbPlayBtn) {
+        lbPlayBtn.addEventListener('click', () => {
+          lbPlaying = !lbPlaying;
+          if (lbType === 'youtube') {
+            ytCommand(lbPlaying ? 'playVideo' : 'pauseVideo');
+          } else if (lbVideoEl) {
+            if (lbPlaying) lbVideoEl.play().catch(() => {});
+            else lbVideoEl.pause();
+          }
+          updateLbButtons();
+        });
+      }
+
+      if (lbMuteBtn) {
+        lbMuteBtn.addEventListener('click', () => {
+          lbMuted = !lbMuted;
+          if (lbType === 'youtube') {
+            ytCommand(lbMuted ? 'mute' : 'unMute');
+          } else if (lbVideoEl) {
+            lbVideoEl.muted = lbMuted;
+          }
+          if (!lbMuted && typeof pauseMusicForVideo === 'function') {
+            pauseMusicForVideo();
+          } else if (lbMuted && typeof resumeMusicAfterVideo === 'function') {
+            resumeMusicAfterVideo();
+          }
+          updateLbButtons();
+        });
+      }
+
+      if (lbZoomBtn) {
+        lbZoomBtn.addEventListener('click', () => {
+          if (!lbImgEl) return;
+          lbZoomed = !lbZoomed;
+          lbImgEl.classList.toggle('is-zoomed', lbZoomed);
+          updateLbButtons();
+        });
+      }
+
+      if (lbCloseBtn) lbCloseBtn.addEventListener('click', closeLightbox);
+      if (lightbox) {
+        lightbox.addEventListener('click', e => {
+          if (e.target === lightbox) closeLightbox();
+        });
+      }
+
+      // Event bindings
+      folderEl.addEventListener('click', () => {
+        if (!isOpen) setOpenState(true);
+      });
+      folderEl.addEventListener('keydown', e => {
+        if ((e.key === 'Enter' || e.key === ' ') && !isOpen) {
+          e.preventDefault();
+          setOpenState(true);
+        }
+      });
+
+      if (openStage) {
+        openStage.addEventListener('click', e => {
+          // Clicking outside Polaroid cards / pagination smoothly closes folder
+          if (e.target === openStage || e.target === polaroidRow) {
+            setOpenState(false);
+          }
+        });
+      }
+
+      if (toggleBtn) toggleBtn.addEventListener('click', () => setOpenState(!isOpen));
+      if (prevBtn) prevBtn.addEventListener('click', () => switchFolder(activeIdx - 1, -1));
+      if (nextBtn) nextBtn.addEventListener('click', () => switchFolder(activeIdx + 1, 1));
+      if (pagePrev) {
+        pagePrev.addEventListener('click', e => {
+          e.stopPropagation();
+          if (pageIdx > 0) {
+            pageIdx--;
+            renderOpenItems(true);
+          }
+        });
+      }
+      if (pageNext) {
+        pageNext.addEventListener('click', e => {
+          e.stopPropagation();
+          const maxP = Math.ceil(FOLDERS[activeIdx].items.length / PER_PAGE) - 1;
+          if (pageIdx < maxP) {
+            pageIdx++;
+            renderOpenItems(true);
+          }
+        });
+      }
+
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') {
+          if (lightbox && lightbox.classList.contains('is-open')) {
+            closeLightbox();
+          } else if (isOpen) {
+            setOpenState(false);
+          }
+          return;
+        }
+        if (document.body.classList.contains('view-hero')) return;
+        const r = section.getBoundingClientRect();
+        const inView = r.top < window.innerHeight * 0.7 && r.bottom > window.innerHeight * 0.3;
+        if (inView && !lightbox.classList.contains('is-open') && !isOpen) {
+          if (e.key === 'ArrowLeft') switchFolder(activeIdx - 1, -1);
+          if (e.key === 'ArrowRight') switchFolder(activeIdx + 1, 1);
+        }
+      });
+
+      // Initial render (zero media downloaded until user clicks OPEN FILE!)
+      updateFolderCover();
+      renderOpenItems(false);
     })();
   </script>
 </body>
